@@ -1,0 +1,26 @@
+n = 201; cabeceras (CM) = 27; centros poblados (CP) = 174; municipios = 27
+Localidades por municipio: count    27.00; mean      7.44; std       4.74; min       1.00; 25%       4.00; 50%       7.00; 75%       9.50; max      22.00
+Distancias entre pares (km): count    20100.00; mean        50.70; std         30.74; min          0.29; 25%         25.47; 50%         48.03; 75%         70.78; max        156.92
+Distancia a Manizales (km): count    200.00; mean      42.47; std       26.15; min        2.44; 25%       21.23; 50%       41.00; 75%       55.58; max      119.99
+Distancia al vecino más cercano (km): count    201.000; mean       2.668; std        2.289; min        0.285; 25%        1.222; 50%        1.904; 75%        3.340; 90%        5.607; max       14.789
+Asimetría = 2.32; curtosis = 6.97; Shapiro-Wilk log(vecino): W = 0.991, p = 0.218
+Mediana vecino CM = 2.87; CP = 1.81; Mann-Whitney U = 2818, p = 0.0957
+Ventana: envolvente convexa, área = 8744 km2, perímetro = 380 km; densidad = 0.0230/km2
+Clark-Evans R = 0.809; z clásico = -5.18, p = 2.2e-07; Monte Carlo (999 CSR en la ventana): media R simulado = 1.031, p unilateral = 0.001
+Ripley L(t) - t (borde corregido, t = 1..25 km): máximo = 3.11 km en t = 11 km; prueba global MAD: T = 3.11, p = 0.005; banda global 95 % = ±1.87 km; fuera de la envolvente puntual en 20 de 25 t
+Ward k=2: silueta = 0.588; tamaños = [150, 51]
+Ward k=3: silueta = 0.572; tamaños = [78, 72, 51]
+Ward k=4: silueta = 0.538; tamaños = [78, 72, 29, 22]
+Ward k=5: silueta = 0.483; tamaños = [72, 54, 29, 24, 22]
+Ward k=6: silueta = 0.432; tamaños = [54, 50, 29, 24, 22, 22]
+Ward k=7: silueta = 0.439; tamaños = [54, 50, 29, 24, 22, 13, 9]
+Ward k=8: silueta = 0.459; tamaños = [54, 32, 29, 24, 22, 18, 13, 9]
+Regiones (Ward, k = 3):
+         n                                                                                             municipios
+region                                                                                                           
+0       72                   AGUADAS, ARANZAZU, FILADELFIA, LA MERCED, MARMATO, PÁCORA, RIOSUCIO, SALAMINA, SUPÍA
+1       51                 LA DORADA, MANZANARES, MARQUETALIA, MARULANDA, NORCASIA, PENSILVANIA, SAMANÁ, VICTORIA
+2       78  ANSERMA, BELALCÁZAR, CHINCHINÁ, MANIZALES, NEIRA, PALESTINA, RISARALDA, SAN JOSÉ, VILLAMARÍA, VITERBO
+Spearman localidades vs sedes_ips: rho = 0.51, p = 0.00632 (n = 27)
+Spearman localidades vs sedes_ese: rho = 0.50, p = 0.0081 (n = 27)
+Localidades por sede ESE (mayores): VILLAMARÍA 15.0, MARMATO 12.0, CHINCHINÁ 9.0, NEIRA 8.0, VICTORIA 8.0, SUPÍA 6.0

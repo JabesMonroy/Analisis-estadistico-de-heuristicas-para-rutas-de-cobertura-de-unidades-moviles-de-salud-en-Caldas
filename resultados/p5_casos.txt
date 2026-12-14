@@ -1,0 +1,11 @@
+Departamento, r = 5 km: 69 paradas, 652.5 km
+Departamento, r = 10 km: 29 paradas, 469.4 km
+Departamento, r = 15 km: 14 paradas, 364.0 km
+Casos municipales (columnas de métodos = brecha % frente al óptimo exacto del CTP):
+ municipio  localidades  radio_km  cubrimientos_irredundantes  paradas_optimo  L_optimo_km  S1+R1  S1+R2  S2+R1  S2+R2  S3+R1  S3+R2  S4+R1  S4+R2
+Villamaría           15         1                           3              13        44.49   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+Villamaría           15         2                          30               8        40.45   2.97   2.66   7.46   4.88   2.97   2.66   7.62   5.11
+Villamaría           15         3                          22               5        34.40   0.43   0.43   0.74   0.74   0.43   0.43   0.09   0.09
+   Marmato           12         1                           6               7        15.71   3.04   3.04   3.04   3.04   3.04   3.04   3.04   3.04
+   Marmato           12         2                           6               3        10.67   2.61   2.61   2.61   2.61   2.61   2.61   2.61   2.61
+   Marmato           12         3                           4               2        10.44   0.00   0.00   7.71   7.71   0.00   0.00   0.00   0.00

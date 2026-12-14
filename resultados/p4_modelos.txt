@@ -1,0 +1,201 @@
+
+==============================================================================
+4.1 Descriptivo
+==============================================================================
+                        L_media  L_de  paradas
+n_localidades radio_km                        
+31            5           406.2  30.8     23.7
+              10          363.8  29.4     15.8
+              15          322.6  25.8     10.8
+61            5           490.6  29.9     37.2
+              10          407.3  29.2     21.4
+              15          345.9  28.2     13.7
+91            5           558.7  32.5     48.1
+              10          440.9  27.1     25.3
+              15          363.7  25.7     16.1
+        media  mediana    p90  pct_mejor  tiempo_mediano_s
+metodo                                                    
+S3+R2   0.636    0.000  1.957     52.593             0.234
+S4+R2   0.699    0.032  2.290     48.889             0.238
+S1+R2   0.728    0.101  2.318     42.593             0.249
+S2+R2   1.851    0.928  4.802     26.667             0.299
+S3+R1   2.903    2.501  6.809     16.667             0.001
+S4+R1   3.048    2.638  6.813     17.037             0.006
+S1+R1   3.059    2.612  7.044     11.852             0.001
+S2+R1   4.088    3.450  8.427      7.778             0.002
+
+Paradas medias por selección y radio:
+sel          S1     S2     S3     S4
+radio_km                            
+5         36.08  37.33  36.02  35.97
+10        20.36  23.29  20.07  19.67
+15        12.86  16.51  12.60  12.08
+
+==============================================================================
+4.2 ANOVA factorial en bloques (log L). SC secuenciales; gl = aumento del rango de la matriz de diseño
+==============================================================================
+                 fuente   gl         SC         CM       F           p  eta2_parcial
+              C(bloque)  269     70.042    0.26038  892.21           0       0.99228
+                 C(sel)    3   0.048003   0.016001  54.829  5.7979e-34      0.080969
+                 C(rut)    1    0.26717    0.26717  915.48 5.5403e-164       0.32902
+          C(sel):C(rut)    3 0.00013638  4.546e-05 0.15577     0.92599    0.00025024
+     C(sel):C(radio_km)    6   0.025789  0.0042982  14.728  1.6656e-16      0.045193
+     C(rut):C(radio_km)    2      0.064      0.032  109.65  9.4332e-46       0.10512
+C(sel):C(n_localidades)    6    0.02101  0.0035017  11.999  2.9163e-13      0.037129
+C(rut):C(n_localidades)    2   0.011308  0.0056541  19.374  4.6979e-09      0.020333
+               Residual 1867    0.54486 0.00029183     NaN         NaN           NaN
+Suma de gl = 2159 (total = n - 1 = 2159)
+Residuos: asimetría = 0.30; curtosis = 1.39; Shapiro-Wilk (n = 2160) W = 0.988, p = 1.2e-12
+Brown-Forsythe por metodo: W = 15.91, p = 1.7e-20; DE residual min/max = 0.0114/0.0214 (razón 1.87)
+Brown-Forsythe por radio_km: W = 5.97, p = 0.0026; DE residual min/max = 0.0139/0.0171 (razón 1.23)
+Brown-Forsythe por n_localidades: W = 38.15, p = 5.2e-17; DE residual min/max = 0.0126/0.0180 (razón 1.43)
+
+==============================================================================
+4.3 Modelo lineal mixto (REML): intercepto aleatorio por instancia + componente instancia x radio
+==============================================================================
+                  Mixed Linear Model Regression Results
+==========================================================================
+Model:                   MixedLM       Dependent Variable:       logL     
+No. Observations:        2160          Method:                   REML     
+No. Groups:              90            Scale:                    0.0003   
+Min. group size:         24            Log-Likelihood:           4928.5922
+Max. group size:         24            Converged:                Yes      
+Mean group size:         24.0                                             
+--------------------------------------------------------------------------
+                               Coef.  Std.Err.    z    P>|z| [0.025 0.975]
+--------------------------------------------------------------------------
+Intercept                       6.079    0.013 478.256 0.000  6.054  6.104
+C(sel)[T.S2]                    0.002    0.002   0.899 0.369 -0.002  0.006
+C(sel)[T.S3]                   -0.000    0.002  -0.216 0.829 -0.005  0.004
+C(sel)[T.S4]                    0.002    0.002   0.977 0.329 -0.002  0.006
+C(rut)[T.R2]                   -0.037    0.002 -20.029 0.000 -0.041 -0.033
+C(radio_km)[T.10]              -0.186    0.008 -22.707 0.000 -0.202 -0.170
+C(radio_km)[T.15]              -0.354    0.008 -43.197 0.000 -0.370 -0.338
+C(n_localidades)[T.61]          0.125    0.017   7.492 0.000  0.092  0.157
+C(n_localidades)[T.91]          0.212    0.017  12.729 0.000  0.179  0.244
+C(sel)[T.S2]:C(rut)[T.R2]       0.001    0.002   0.512 0.609 -0.003  0.005
+C(sel)[T.S3]:C(rut)[T.R2]       0.001    0.002   0.281 0.779 -0.004  0.005
+C(sel)[T.S4]:C(rut)[T.R2]      -0.000    0.002  -0.082 0.934 -0.004  0.004
+C(sel)[T.S2]:C(radio_km)[T.10]  0.006    0.003   2.137 0.033  0.000  0.011
+C(sel)[T.S3]:C(radio_km)[T.10] -0.002    0.003  -0.804 0.421 -0.007  0.003
+C(sel)[T.S4]:C(radio_km)[T.10] -0.005    0.003  -1.866 0.062 -0.010  0.000
+C(sel)[T.S2]:C(radio_km)[T.15]  0.018    0.003   6.927 0.000  0.013  0.023
+C(sel)[T.S3]:C(radio_km)[T.15] -0.001    0.003  -0.397 0.692 -0.006  0.004
+C(sel)[T.S4]:C(radio_km)[T.15] -0.002    0.003  -0.647 0.518 -0.007  0.003
+C(rut)[T.R2]:C(radio_km)[T.10]  0.017    0.002   9.169 0.000  0.013  0.021
+C(rut)[T.R2]:C(radio_km)[T.15]  0.026    0.002  14.222 0.000  0.023  0.030
+Group Var                       0.003    0.037                            
+radio Var                       0.003    0.018                            
+==========================================================================
+
+Varianzas: instancia = 0.00319 (50.3%); instancia x radio = 0.00284 (44.8%); residual = 0.00031 (4.9%)
+BLUP por instancia: n = 90, Shapiro-Wilk p = 0.160; residuos del mixto: Shapiro-Wilk p = 6.5e-14
+Efecto de R2 frente a R1 (selección S1) por radio: r = 5: -3.64 %; r = 10: -1.99 %; r = 15: -1.07 %
+
+==============================================================================
+4.4 Friedman por escenario (30 instancias distintas en cada uno) y Wilcoxon sobre promedios por instancia
+==============================================================================
+ radio  n  chi2            p mejor  rango_mejor segundo  rango_segundo
+     5 31 150.9 2.657982e-29 S3+R2         2.47   S1+R2           2.57
+     5 61 157.4 1.112648e-30 S3+R2         2.22   S1+R2           2.35
+     5 91 122.8 1.992599e-23 S1+R2         2.48   S3+R2           2.52
+    10 31  44.4 1.765438e-07 S3+R2         3.03   S1+R2           3.40
+    10 61  89.0 2.013983e-16 S3+R2         2.45   S1+R2           2.88
+    10 91  84.2 1.954824e-15 S4+R2         2.37   S3+R2           2.80
+    15 31  21.3 3.376497e-03 S4+R2         3.75   S3+R2           3.77
+    15 61  57.3 5.158501e-10 S3+R2         2.93   S4+R2           3.17
+    15 91  92.2 4.309512e-17 S3+R2         2.65   S4+R2           3.05
+
+Wilcoxon pareado (n = 90 instancias; longitud promedio sobre los 3 radios), Holm:
+  comparacion  dif_media_km  dif_mediana_km  pct_a_menor   p_holm
+S1+R1 - S1+R2          10.2            9.47         1.11 1.35e-15
+S3+R1 - S3+R2          9.95            9.47         1.11 1.35e-15
+S3+R2 - S1+R2        -0.352               0         42.2 6.41e-08
+S3+R2 - S4+R2        -0.282               0         48.9        1
+S1+R2 - S4+R2          0.07           0.154         45.6        1
+S3+R2 - S2+R2         -4.56            -3.2         81.1 9.48e-10
+
+==============================================================================
+4.5 Bootstrap por conglomerados (5.000 remuestreos de las 90 instancias)
+==============================================================================
+Brecha media (%) con IC 95 %:
+        media     li     ls
+metodo                     
+S3+R2   0.636  0.519  0.761
+S4+R2   0.699  0.563  0.852
+S1+R2   0.728  0.598  0.863
+S2+R2   1.851  1.553  2.144
+S3+R1   2.903  2.598  3.206
+S4+R1   3.048  2.712  3.370
+S1+R1   3.059  2.738  3.374
+S2+R1   4.088  3.645  4.537
+Ahorro de R2 frente a R1 (km y %), IC 95 % bootstrap por instancia:
+ radio  ahorro_km  li_km  ls_km  ahorro_pct  li_pct  ls_pct
+     5      18.23  15.68  20.70        3.69    3.22    4.13
+    10       8.17   6.73   9.55        2.00    1.66    2.33
+    15       3.69   2.86   4.57        1.07    0.83    1.31
+Tiempo de cómputo (s) por método:
+        median    mean     max
+metodo                        
+S1+R1   0.0008  0.0011  0.0071
+S1+R2   0.2486  0.3868  2.0663
+S2+R1   0.0022  0.0037  0.0260
+S2+R2   0.2986  0.4569  2.2149
+S3+R1   0.0010  0.0013  0.0043
+S3+R2   0.2344  0.3832  1.9686
+S4+R1   0.0056  0.0100  0.3767
+S4+R2   0.2378  0.3865  2.3409
+
+==============================================================================
+4.6 Perfiles de desempeño (descriptivos)
+==============================================================================
+rho(1.00) = S1+R2: 0.42, S2+R2: 0.27, S3+R2: 0.53, S4+R2: 0.49, S1+R1: 0.12, S2+R1: 0.08, S3+R1: 0.17, S4+R1: 0.17
+rho(1.02) = S1+R2: 0.89, S2+R2: 0.66, S3+R2: 0.90, S4+R2: 0.88, S1+R1: 0.43, S2+R1: 0.29, S3+R1: 0.44, S4+R1: 0.44
+rho(1.05) = S1+R2: 0.99, S2+R2: 0.91, S3+R2: 0.99, S4+R2: 0.99, S1+R1: 0.79, S2+R1: 0.66, S3+R1: 0.81, S4+R1: 0.77
+rho(1.10) = S1+R2: 1.00, S2+R2: 0.99, S3+R2: 1.00, S4+R2: 1.00, S1+R1: 0.99, S2+R1: 0.96, S3+R1: 0.99, S4+R1: 0.99
+
+==============================================================================
+4.7 H4: ¿el mínimo de paradas (S4) da la ruta más corta? Comparación con S3, ruteo R2
+==============================================================================
+S3 usa 0.33 paradas más que S4 en promedio (más paradas en 25.6 % de los bloques).
+S3 más corta que S4: 39.6 % [IC 33.7; 45.6]; S4 más corta: 32.6 % [27.8; 37.8]; empate: 27.8 %. Diferencia media S3 - S4 = -0.28 km [-0.89; 0.29]
+TOST (n = 90 instancias, margen ±1.0 %): diferencia media S3 - S4 = -0.051 %, IC 90 % [-0.191; 0.088]; p inferior = 3.4e-19, p superior = 1.2e-21, p TOST = 3.4e-19
+Spearman(diferencia de paradas, diferencia de longitud) = 0.27
+Logística P(S4 estrictamente mejor que S1, S2 y S3), errores robustos por instancia (tasa = 0.270):
+                Coef.  Std.Err.       z   P>|z|  [0.025  0.975]
+Intercept     -5.4049    1.9280 -2.8034  0.0051 -9.1836 -1.6261
+radio          0.1615    0.0397  4.0649  0.0000  0.0836  0.2394
+n_localidades  0.0302    0.0074  4.0854  0.0000  0.0157  0.0446
+clark_evans    0.7889    1.5536  0.5078  0.6116 -2.2561  3.8338
+Razones de odds: radio: 1.175; n_localidades: 1.031; clark_evans: 2.201
+
+Sensibilidad al desempate (ruteo R2; hasta 30 cubrimientos mínimos por bloque, elegidos al azar entre los enumerados; media 28.0 alternativas; enumeración completa en 39.6 % de los bloques; media de mínimos enumerados 686.9): rango de longitudes entre mínimos = 4.7 % (mediana); S3 más corta que la mediana de los mínimos en 80.7 % y que todos ellos en 23.3 % de los bloques; S4 con desempate más corta que la mediana de los mínimos en 76.7 %.
+          n_alternativas  S3_mejor_que_mediana  S3_mejor_que_todas
+radio_km                                                          
+5                 26.700                 0.767               0.189
+10                28.733                 0.800               0.244
+15                28.633                 0.856               0.267
+
+==============================================================================
+4.8 Escala de la longitud: log L = log beta + gamma log(k A); mejor ruta de cada bloque; EE robustos por instancia
+==============================================================================
+gamma = 0.311 IC95% [0.300; 0.322]; beta = 9.953; R2 = 0.928; H0: gamma = 0,5 -> z = -34.6
+                                 Coef.  Std.Err.        z   P>|z|  [0.025  0.975]
+Intercept                       1.5493    0.2775   5.5827  0.0000  1.0053  2.0932
+np.log(n_paradas)               0.3110    0.0054  57.3594  0.0000  0.3004  0.3216
+np.log(area_km2)                0.3770    0.0312  12.0833  0.0000  0.3158  0.4381
+clark_evans                     0.1595    0.0349   4.5707  0.0000  0.0911  0.2279
+np.log(dist_media_deposito_km)  0.0031    0.0522   0.0589  0.9531 -0.0993  0.1055
+R2 = 0.935
+
+==============================================================================
+4.9 GLM Poisson para el número mínimo de paradas (S4); EE robustos por instancia
+==============================================================================
+                        Coef.  Std.Err.        z   P>|z|  [0.025  0.975]
+Intercept              0.6288    0.4541   1.3847  0.1662 -0.2613  1.5189
+np.log(radio_km)      -0.9575    0.0189 -50.7069  0.0000 -0.9946 -0.9205
+np.log(n_localidades)  0.5621    0.0180  31.2305  0.0000  0.5268  0.5973
+np.log(area_km2)       0.1772    0.0553   3.2039  0.0014  0.0688  0.2856
+clark_evans            0.6752    0.0477  14.1562  0.0000  0.5817  0.7686
+Desvianza/gl = 0.253
+VIF: np.log(radio_km): 1.00; np.log(n_localidades): 3.45; np.log(area_km2): 2.36; clark_evans: 1.86

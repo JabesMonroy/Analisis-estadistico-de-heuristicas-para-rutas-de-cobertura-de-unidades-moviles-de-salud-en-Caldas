@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# LaTeX (archivos auxiliares)
+documento/latex/*.aux
+documento/latex/*.bbl
+documento/latex/*.bcf
+documento/latex/*.bcf-SAVE-ERROR
+documento/latex/*.blg
+documento/latex/*.fdb_latexmk
+documento/latex/*.fls
+documento/latex/*.lof
+documento/latex/*.lot
+documento/latex/*.log
+documento/latex/*.out
+documento/latex/*.run.xml
+documento/latex/*.toc
+documento/latex/*.synctex.gz
+documento/latex/main.pdf
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

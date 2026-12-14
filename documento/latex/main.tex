@@ -1,0 +1,835 @@
+% =====================================================================
+% Trabajo final - Especialización en Estadística
+% Universidad Nacional de Colombia, sede Manizales
+% Compilar con: pdflatex -> biber -> pdflatex -> pdflatex  (o latexmk -pdf)
+% =====================================================================
+\documentclass[12pt,letterpaper]{article}
+
+% ---------- Idioma, fuentes y página
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{bm}
+\usepackage{icomma}
+\usepackage[letterpaper,margin=2.54cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+\DisableLigatures[I,i]{encoding = *}
+\usepackage[hang,flushmargin]{footmisc}
+
+% ---------- Matemáticas, tablas y figuras
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,singlelinecheck=false,skip=4pt]{caption}
+\usepackage{xcolor}
+\definecolor{unalverde}{HTML}{4F7A28}
+\definecolor{grisfondo}{HTML}{F5F5F5}
+\definecolor{azulcod}{HTML}{1F5FA8}
+\definecolor{verdecom}{HTML}{3C7A3C}
+\definecolor{rojocad}{HTML}{A3302D}
+
+% ---------- Código
+\usepackage{listings}
+\lstset{
+  language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{azulcod}\bfseries,
+  commentstyle=\color{verdecom}\itshape, stringstyle=\color{rojocad}, numbers=left,
+  numberstyle=\tiny\color{gray}, numbersep=6pt, backgroundcolor=\color{grisfondo},
+  frame=single, rulecolor=\color{gray!40}, breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}, showstringspaces=false,
+  columns=fullflexible, keepspaces=true, tabsize=4, upquote=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{?`}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {–}{{--}}1 {·}{{$\cdot$}}1 {≤}{{$\le$}}1 {−}{{-}}1 {±}{{$\pm$}}1 {ü}{{\"u}}1
+}
+
+% ---------- Referencias APA 7
+\usepackage{csquotes}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+% APA 7 en español: «y» en lugar de «&» (sin coma serial) y «Recuperado el ... de»
+\DeclareDelimFormat{finalnamedelim}{\addspace y\space}
+\DeclareDelimFormat[parencite]{finalnamedelim}{\addspace y\space}
+\DeclareDelimFormat[fullcite,fullcitebib]{finalnamedelim}{\addspace y\space}
+\DeclareDelimFormat[bib,biblist]{finalnamedelim}{\ifthenelse{\value{listcount}>\maxprtauth}{}{\addspace y\space}}
+\DefineBibliographyStrings{spanish}{retrieved = {Recuperado}, from = {de}, version = {Versión}}
+\DefineBibliographyExtras{spanish}{\protected\def\bibrangedash{\textendash\penalty\hyphenpenalty}}
+\usepackage[hidelinks]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-}
+\hypersetup{pdftitle={Análisis estadístico de heurísticas para rutas de cobertura de unidades móviles de salud en Caldas},
+  pdfauthor={Jabes Esteban Monroy Becerra}, pdfsubject={Trabajo final, Especialización en Estadística, UNAL Manizales},
+  pdfkeywords={problema del tour de cobertura, diseño de experimentos, modelo lineal mixto, estadística espacial, Caldas}}
+\usepackage[spanish,noabbrev]{cleveref}
+\crefname{figure}{Figura}{Figuras}
+\Crefname{figure}{Figura}{Figuras}
+\crefname{table}{Tabla}{Tablas}
+\Crefname{table}{Tabla}{Tablas}
+\crefname{equation}{ecuación}{ecuaciones}
+\crefname{section}{sección}{secciones}
+\crefname{subsection}{sección}{secciones}
+\crefname{appendix}{anexo}{anexos}
+\Crefname{appendix}{Anexo}{Anexos}
+\crefname{subappendix}{anexo}{anexos}
+
+% ---------- Utilidades
+\newcommand{\nota}[1]{\par\vspace{3pt}{\footnotesize\raggedright\setstretch{1}\textit{Nota.} #1\par}}
+\newcommand{\colab}{\url{https://colab.research.google.com/github/JabesMonroy/Analisis-estadistico-de-heuristicas-para-rutas-de-cobertura-de-unidades-moviles-de-salud-en-Caldas/blob/main/cuaderno/Trabajo_final_CTP_Caldas.ipynb}}
+\newcommand{\repo}{\url{https://github.com/JabesMonroy/Analisis-estadistico-de-heuristicas-para-rutas-de-cobertura-de-unidades-moviles-de-salud-en-Caldas}}
+% Recuadro de lectura en lenguaje claro
+\newcommand{\enpalabras}[1]{\par\medskip\noindent\fcolorbox{unalverde!60}{unalverde!6}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\setstretch{1.1}\small\textbf{En palabras simples.} #1}}\par\medskip}
+\newtheorem{definicion}{Definición}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\setcounter{tocdepth}{2}
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\floatpagefraction}{0.6}
+
+\begin{document}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \setstretch{1.15}
+  \includegraphics[height=4.6cm]{logo_unal.png}\par\vspace{1cm}
+  {\Large\bfseries Análisis estadístico de heurísticas para rutas de cobertura de unidades móviles de salud en Caldas\par}
+  \vspace{0.6cm}
+  {\large Patrón espacial de los centros poblados, grafo de cobertura y experimento factorial en bloques\par}
+  \vfill
+  {\large\bfseries Jabes Esteban Monroy Becerra\par}
+  {Científico de la Computación\par}
+  \vfill
+  {Trabajo final presentado como requisito parcial para optar al título de\par
+   \textbf{Especialista en Estadística}\par}
+  \vfill
+  {\color{unalverde}\rule{0.6\textwidth}{0.8pt}\par}
+  \vspace{0.3cm}
+  {Universidad Nacional de Colombia\par
+   Facultad de Ciencias Exactas y Naturales\par
+   Sede Manizales\par
+   Manizales, Colombia\par
+   Diciembre de 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+% =====================================================================
+\begin{abstract}
+\noindent Las unidades móviles de salud acercan la atención primaria a la población rural. Planear su recorrido es el \emph{problema del tour de cobertura} (CTP): encontrar la ruta más corta que, saliendo de una base, deje cada localidad a no más de $r$ kilómetros de una parada. Con los 201 centros poblados de Caldas (DIVIPOLA, DANE) y las sedes de salud del REPS, este trabajo muestra, primero, que las localidades no están repartidas al azar sino agrupadas (índice de Clark--Evans $R = 0{,}81$; prueba Monte Carlo $p \le 0{,}001$). Segundo, calcula cuántas paradas se necesitan para cubrir el departamento: 67 con $r = 5$~km y 13 con 15~km; ampliar el radio rinde cada vez menos. Tercero, un experimento en bloques de 2\,160 corridas compara cuatro reglas para elegir las paradas y dos métodos para ordenarlas, con tres radios y tres tamaños. El ANOVA en bloques, confirmado con las pruebas no paramétricas de Friedman y Wilcoxon, muestra que la forma de ordenar la ruta pesa más que la regla de selección ($\eta^2_p = 0{,}33$ frente a $0{,}08$): la búsqueda local guiada acorta la ruta 3,7\,\% (18,2~km) con $r = 5$~km y 1,1\,\% con 15~km. Usar el mínimo de paradas no garantiza la ruta más corta: la heurística voraz con eliminación de paradas redundantes es equivalente al mínimo exacto y, en seis casos municipales pequeños, queda a menos de 3,1\,\% del óptimo.
+
+\medskip\noindent\textbf{Palabras clave:} problema del tour de cobertura, diseño de experimentos, ANOVA en bloques, pruebas no paramétricas, unidades móviles de salud, Caldas.
+\end{abstract}
+
+\clearpage
+\renewcommand{\abstractname}{Abstract}
+\begin{abstract}
+\noindent\foreignlanguage{english}{Mobile health units bring primary care to rural populations, and planning their route is the covering tour problem (CTP): finding the shortest tour from a base that leaves every locality within $r$ km of a stop. Using the 201 populated places of Caldas, Colombia (DANE's DIVIPOLA) and health-provider data (REPS), this work shows that localities are clustered rather than randomly placed (Clark--Evans $R = 0.81$, Monte Carlo $p \le 0.001$); computes the number of stops needed to cover the department (67 with $r = 5$ km, 13 with 15 km); and runs a 2,160-run randomized block experiment comparing four stop-selection rules and two routing methods under three radii and three sizes. Block ANOVA, confirmed by the Friedman and Wilcoxon nonparametric tests, shows that routing matters more than stop selection (partial $\eta^2 = 0.33$ vs.\ $0.08$): guided local search shortens routes by 3.7\% (18.2 km) at $r = 5$ km and 1.1\% at 15 km. Using the minimum number of stops does not guarantee the shortest route: the greedy heuristic with redundancy removal is equivalent to the exact minimum and, in six small municipal cases, stays within 3.1\% of the optimum.}
+
+\medskip\noindent\textbf{Keywords:} \foreignlanguage{english}{covering tour problem, design of experiments, block ANOVA, nonparametric tests, mobile health units, Caldas.}
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+% =====================================================================
+\pagenumbering{arabic}
+\section{Introducción}\label{sec:intro}
+% =====================================================================
+En Colombia, buena parte de la población rural vive en centros poblados pequeños y alejados de las cabeceras municipales, donde se concentra la oferta de servicios de salud. El Plan Decenal de Salud Pública 2022--2031 \parencite{res1035} y la Ruta Integral de Atención para la Promoción y Mantenimiento de la Salud \parencite{res3280} orientan la atención hacia el territorio, y una forma de llevarla a las comunidades dispersas son las \textbf{unidades móviles}: brigadas que recorren periódicamente un conjunto de localidades, mientras la población de las localidades no visitadas se desplaza a la parada más cercana. La pregunta operativa es qué localidades visitar y en qué orden.
+
+Esa pregunta se formaliza como el \emph{problema del tour de cobertura} (\emph{covering tour problem}, CTP), introducido por \textcite{gendreau1997}. \textcite{hodgson1998} lo aplicaron a la planeación de unidades móviles de salud en el distrito de Suhum, Ghana; \textcite{hachicha2000} propusieron heurísticas para varios vehículos y \textcite{yucel2020} mostraron el valor de usar datos reales para fijar los parámetros de cobertura. El CTP es NP-difícil, porque contiene como casos particulares al problema del viajante y al de cubrimiento de conjuntos; por eso, en la práctica se resuelve con \textbf{heurísticas}, cuyo desempeño depende de los datos.
+
+La comparación de heurísticas se reporta con frecuencia solo con promedios o con el número de veces que un método «gana», lo que no separa el efecto del método del efecto de la instancia ni cuantifica la incertidumbre \parencite{rardin2001}. Este trabajo aborda la comparación como un problema de \textbf{diseño de experimentos e inferencia estadística} sobre la geografía real de Caldas, y lo precede de un análisis estadístico de la base que explica por qué los resultados dependen de la estructura espacial del territorio.
+
+% =====================================================================
+\section{Justificación}\label{sec:justificacion}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Pertinencia aplicada.} La red pública de prestadores de Caldas es desigual frente a la dispersión de las localidades: hay municipios con 12 a 15 centros poblados por cada sede de una Empresa Social del Estado (ESE) (\cref{sec:base}). Saber cuántas paradas y cuántos kilómetros exige cubrir el territorio según la distancia que se pide recorrer a la población es información útil para dimensionar brigadas.
+  \item \textbf{Pertinencia estadística.} Comparar algoritmos es un caso natural de experimento con bloques: las instancias son muy distintas entre sí y todos los métodos se aplican a las mismas instancias. El problema permite usar las herramientas centrales de la especialización (estadística descriptiva, pruebas de hipótesis, ANOVA en bloques y pruebas no paramétricas para medidas repetidas) sobre datos reales del departamento.
+  \item \textbf{Datos abiertos y reproducibilidad.} Las fuentes son oficiales y públicas \parencite{dane_divipola,minsalud_reps}. Todo el análisis es determinista y se reproduce con el código del repositorio de GitHub y el cuaderno de Google Colab descritos en el \cref{anexo:codigo}.
+\end{itemize}
+
+% =====================================================================
+\section{Objetivos}\label{sec:objetivos}
+% =====================================================================
+\subsection{Objetivo general}
+Analizar estadísticamente la distribución de los centros poblados de Caldas y el desempeño de métodos heurísticos para el problema del tour de cobertura sobre esa geografía, cuantificando el efecto del método, del radio de cobertura y del tamaño de la instancia sobre la longitud del recorrido.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}
+  \item Describir la base de centros poblados de Caldas y su relación con la oferta de servicios de salud, y contrastar si las localidades se reparten al azar en el territorio.
+  \item Calcular, para distintos radios de cobertura, el número mínimo de paradas necesario para cubrir el departamento.
+  \item Diseñar y ejecutar un experimento factorial en bloques que compare reglas de selección de paradas y métodos de ruteo bajo distintos radios y tamaños de instancia.
+  \item Estimar los efectos de los factores y sus interacciones con ANOVA en bloques y confirmarlos con pruebas no paramétricas, verificando los supuestos y tratando la instancia como unidad independiente.
+  \item Evaluar si minimizar el número de paradas conduce a recorridos más cortos y medir la distancia de las heurísticas al óptimo exacto en casos municipales reales.
+\end{enumerate}
+
+\subsection{Preguntas e hipótesis}\label{sec:hipotesis}
+Cada pregunta se asocia con una hipótesis nula, una alternativa y la prueba que las contrasta (\cref{tab:hipotesis}).
+
+\begin{table}[htbp]
+\caption{Preguntas de investigación, hipótesis y pruebas}\label{tab:hipotesis}
+\small\setstretch{1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+Pregunta & Hipótesis nula $H_0$ & Hipótesis alternativa $H_1$ & Prueba \\
+\midrule
+P1. ¿Los centros poblados se distribuyen al azar en el territorio? & Las localidades se reparten al azar (aleatoriedad espacial completa): $R = 1$ & Las localidades están agrupadas: $R < 1$ & Índice de Clark--Evans con simulación Monte Carlo \\
+\addlinespace
+P2. ¿Influyen la regla de selección de paradas y el método de ruteo en la longitud de la ruta? & Ninguna selección cambia la longitud ($\alpha_s = 0$ para todo $s$) y ningún ruteo la cambia ($\tau_q = 0$ para todo $q$) & Alguna selección o algún ruteo cambia la longitud & ANOVA en bloques; Friedman \\
+\addlinespace
+P3. ¿El efecto de los métodos depende del radio y del tamaño? & Interacciones nulas: el efecto de cada método es el mismo en todas las condiciones & Alguna interacción es distinta de cero & ANOVA en bloques (términos de interacción) \\
+\addlinespace
+P4. ¿Usar el mínimo de paradas produce la ruta más corta? & El mínimo exacto (S4) y la voraz con eliminación (S3) producen rutas de igual longitud & Una de las dos produce rutas sistemáticamente más cortas & Wilcoxon pareado; prueba de equivalencia (TOST) con margen de $\pm 1$\,\% \\
+\bottomrule
+\end{tabularx}
+\nota{Elaboración propia. $\alpha_s$ y $\tau_q$ son los efectos de la selección y del ruteo en el modelo de la \cref{eq:modelo}.}
+\end{table}
+
+% =====================================================================
+\section{Metodología}\label{sec:metodologia}
+% =====================================================================
+\paragraph{Qué es real y qué es experimental.} Los datos reales son la ubicación y el tipo de los 201 centros poblados de Caldas \parencite{dane_divipola} y las sedes de prestadores de salud del departamento \parencite{minsalud_reps}. Sobre ellos se hacen dos análisis directos (el patrón espacial y el número de paradas para cubrir todo el departamento) y dos casos municipales reales con solución óptima exacta. La comparación de métodos se hace además con un \textbf{experimento computacional}: subconjuntos aleatorios de las localidades reales sobre los que se aplican todas las heurísticas. La respuesta de ese experimento (la longitud de la ruta) la producen los algoritmos; lo que se infiere es cómo se comportarían los métodos sobre cualquier subconjunto del territorio de Caldas.
+
+El trabajo se desarrolla en cinco etapas, todas en Python 3.13 \parencite{vanrossum2009} con NumPy \parencite{harris2020}, pandas \parencite{mckinney2010}, SciPy \parencite{virtanen2020}, statsmodels \parencite{seabold2010}, scikit-learn \parencite{pedregosa2011}, NetworkX \parencite{hagberg2008}, matplotlib \parencite{hunter2007}, adjustText \parencite{adjusttext} y OR-Tools \parencite{ortools}:
+
+\begin{enumerate}
+  \item \textbf{Obtención y preparación de datos.} Consulta por la API de datos.gov.co de la DIVIPOLA (filtro \texttt{codigo\_departamento = '17'}) y del REPS (conteo de sedes de Caldas por municipio, clase de prestador y condición de ESE), y cálculo de las distancias entre localidades.
+  \item \textbf{Análisis descriptivo y espacial.} Distribución de las distancias, índice de Clark--Evans con prueba Monte Carlo y correlación de Spearman con la oferta de salud.
+  \item \textbf{Paradas necesarias según el radio.} Para radios de 1 a 30~km se calcula el número mínimo exacto de paradas que cubre el departamento.
+  \item \textbf{Experimento factorial en bloques}, analizado con ANOVA y pruebas no paramétricas (\cref{sec:diseno}).
+  \item \textbf{Casos reales.} Ruta sobre los 201 centros poblados y óptimo exacto en Villamaría y Marmato.
+\end{enumerate}
+
+\paragraph{Núcleo del análisis y análisis complementarios.} Las conclusiones se apoyan en métodos de la especialización: estadística descriptiva, el índice de Clark--Evans, el ANOVA en bloques, las pruebas de Friedman y Wilcoxon y los intervalos bootstrap. Durante el trabajo se ajustaron además otros análisis de apoyo (función $L$ de Ripley, conglomerados de Ward, modelo lineal mixto, perfiles de desempeño, ley de escala y modelos de Poisson y logístico). Todos confirman los resultados principales y se reportan en el \cref{anexo:complementos}, de modo que el cuerpo del documento se puede leer sin ellos.
+
+\paragraph{Reproducibilidad.} Todos los cálculos son deterministas: el solucionador CP-SAT corre con un hilo y semilla fija, y la búsqueda local guiada se detiene tras 200 soluciones, no por tiempo. Dos ejecuciones completas del experimento producen las mismas 2\,160 longitudes. El código, los datos y las versiones de los paquetes están en el repositorio de GitHub (\cref{anexo:codigo}).
+
+% =====================================================================
+\section{Referente teórico}\label{sec:teoria}
+% =====================================================================
+La \cref{tab:notacion} reúne la notación principal.
+
+\begin{table}[htbp]
+\caption{Notación principal}\label{tab:notacion}
+\small\setstretch{1}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X@{}}
+\toprule
+Símbolo & Significado \\
+\midrule
+$V$, $n$, $0$ & Conjunto de localidades, número de localidades sin la base, la base (depósito) \\
+$d_{ij}$ & Distancia en línea recta entre las localidades $i$ y $j$ (km) \\
+$r$ & Radio de cobertura (km): distancia máxima que una persona recorre hasta una parada \\
+$S$, $k$, $\ell(S)$ & Conjunto de paradas, número de paradas, longitud del recorrido \\
+$R$, $\hat\lambda$ & Índice de Clark--Evans, número de localidades por km$^2$ \\
+$\omega_b$, $\alpha_s$, $\tau_q$ & Efectos del bloque, de la selección $s$ y del ruteo $q$ en el ANOVA \\
+$\eta^2_p$ & Tamaño de efecto (eta cuadrado parcial) \\
+$\rho$ & Coeficiente de correlación de Spearman \\
+\bottomrule
+\end{tabularx}
+\nota{Elaboración propia.}
+\end{table}
+
+\subsection{Problema del tour de cobertura}
+Sea $V = \{0, 1, \dots, n\}$ el conjunto de localidades, con $0$ la base de la brigada. La distancia $d_{ij}$ entre dos localidades es la distancia en línea recta sobre la superficie terrestre, calculada con sus coordenadas mediante la fórmula del semiverseno (\emph{haversine}). Para un radio $r$, la localidad $j$ queda \textbf{cubierta} por una parada $i$ si $d_{ij} \le r$; es decir, si sus habitantes tienen una parada a $r$ kilómetros o menos.
+
+Un conjunto de paradas $S$ que incluye la base es un \textbf{cubrimiento} si toda localidad queda cubierta por alguna parada. El CTP \parencite{gendreau1997} busca el cubrimiento y el orden de visita que hacen más corto el recorrido cerrado:
+\begin{equation}
+\ell(S) = \text{longitud del recorrido más corto que sale de la base,}\ \text{pasa por las paradas de } S \text{ y regresa}.
+\end{equation}
+
+El problema junta dos problemas clásicos. El primero es \textbf{elegir las paradas} (cubrimiento de conjuntos). Su versión con el menor número de paradas posible se escribe como un programa lineal entero, donde $x_i = 1$ si la localidad $i$ es parada y $x_i = 0$ si no:
+\begin{equation}\label{eq:ple}
+\min \ \sum_{i \in V} x_i
+\quad \text{sujeto a} \quad \sum_{i \,:\, d_{ij} \le r} x_i \ \ge\ 1 \ \ \text{para toda localidad } j, \qquad x_0 = 1.
+\end{equation}
+La restricción dice que cada localidad debe tener al menos una parada a $r$ kilómetros o menos. El segundo es \textbf{ordenar las paradas} (problema del viajante). Ambos son NP-difíciles: el tiempo para resolverlos de forma exacta crece muy rápido con el tamaño, y por eso en la práctica se usan heurísticas. En instancias pequeñas sí se puede hallar el óptimo exacto: basta revisar los cubrimientos en los que no sobra ninguna parada y, para cada uno, calcular la mejor ruta por programación dinámica \parencite{heldkarp1962}.
+
+\subsection{Heurísticas evaluadas}
+Una heurística es un procedimiento rápido que da una buena solución, aunque no garantiza la mejor.
+
+\paragraph{Selección de paradas.}
+\begin{itemize}
+  \item \textbf{S1, voraz:} agrega en cada paso la localidad que cubre más localidades aún sin cubrir \parencite{chvatal1979}.
+  \item \textbf{S2, inserción por razón:} inserta en la ruta la localidad que cubre más localidades nuevas por cada kilómetro adicional.
+  \item \textbf{S3, voraz con eliminación:} parte de S1 y quita las paradas que sobran (aquellas cuyas localidades ya cubre otra parada). Por construcción, S3 nunca usa más paradas que S1.
+  \item \textbf{S4, mínimo exacto:} resuelve la \cref{eq:ple} con el solucionador CP-SAT. Como suele haber muchos cubrimientos con el mismo número mínimo de paradas, se escoge entre ellos el de paradas más cercanas a la base. Este desempate se introdujo después de la primera versión del análisis, en la que S4 tomaba el primer mínimo que entregaba el programa: sin él, el resultado de S4 depende de una elección arbitraria del solucionador y no del método. Para no ocultar ese cambio, la \cref{sec:h4} informa también cómo les va a los mínimos elegidos al azar.
+\end{itemize}
+
+\paragraph{Ruteo (orden de visita).}
+\begin{itemize}
+  \item \textbf{R1:} ir siempre a la parada más cercana aún no visitada y luego mejorar la ruta deshaciendo cruces (2-opt) \parencite{croes1958}.
+  \item \textbf{R2:} construir la ruta con el arco más barato y mejorarla con búsqueda local guiada \parencite{voudouris1999} en OR-Tools, detenida tras 200 soluciones en el experimento. Para las tres rutas sobre todo el departamento (\cref{sec:casos}) el límite se amplió a 2\,000 soluciones, porque son instancias grandes que se resuelven una sola vez.
+\end{itemize}
+
+\subsection{¿Están agrupadas las localidades? Índice de Clark--Evans}
+Si las localidades estuvieran repartidas completamente al azar en una región (aleatoriedad espacial completa), la distancia media de cada una a su vecina más cercana sería, en promedio, $1/(2\sqrt{\lambda})$, donde $\lambda$ es el número de localidades por km$^2$ \parencite{clarkevans1954}. El índice compara la distancia observada con ese valor esperado:
+\begin{equation}
+R = \frac{\text{distancia media observada al vecino más cercano}}{1/(2\sqrt{\hat\lambda})}.
+\end{equation}
+$R = 1$ indica un patrón aleatorio, $R < 1$ localidades agrupadas y $R > 1$ localidades espaciadas con regularidad. La prueba usual compara $R$ con una normal, pero esa aproximación no tiene en cuenta el borde del territorio; por eso se usa además una prueba de \textbf{Monte Carlo}: se simulan 999 patrones al azar con el mismo número de puntos en la misma región y se cuenta cuántos dan un $R$ tan bajo como el observado \parencite{baddeley2015}. Esa proporción es el valor $p$.
+
+\subsection{Diseño de experimentos: ANOVA en bloques}
+El experimento es un \textbf{factorial en bloques completos} \parencite{montgomery2017}. Un bloque es una instancia con un radio dado, y dentro de cada bloque se aplican los ocho métodos. Así, cada método se compara con los demás sobre exactamente las mismas localidades, y la gran diferencia entre instancias (unas son más extensas que otras) no se confunde con la diferencia entre métodos. Como respuesta se usa $y = \log \ell$, el logaritmo de la longitud, para que los efectos se lean como porcentajes. El modelo es
+\begin{equation}\label{eq:modelo}
+y_{bsq} = \mu + \omega_b + \alpha_s + \tau_q + (\alpha\tau)_{sq} + \text{(interacciones de } s \text{ y } q \text{ con el radio y el tamaño)} + \varepsilon_{bsq},
+\end{equation}
+donde $\mu$ es la media general, $\omega_b$ el efecto del bloque, $\alpha_s$ el de la regla de selección $s$, $\tau_q$ el del ruteo $q$, $(\alpha\tau)_{sq}$ su interacción y $\varepsilon_{bsq} \sim N(0, \sigma^2)$ el error. El radio y el tamaño no aparecen solos porque ya están contenidos en el bloque. Las sumas de cuadrados se calculan en orden, empezando por el bloque (tipo I).
+
+\paragraph{Tamaño de efecto.} Un valor $p$ pequeño solo dice que un efecto existe. Para saber cuánto importa se usa $\eta^2_p = SC_{\text{efecto}} / (SC_{\text{efecto}} + SC_{\text{residual}})$, la proporción de la variación no explicada por los demás términos que explica el factor. En escala logarítmica, un coeficiente $\beta$ equivale a un cambio de $100(e^\beta - 1)$\,\% en la longitud.
+
+\paragraph{Supuestos.} El ANOVA supone errores normales (se revisa con el gráfico Q-Q y la prueba de Shapiro--Wilk; \cite{shapiro1965}) y varianzas iguales entre grupos (prueba de Brown--Forsythe; \cite{brownforsythe1974}). Con un diseño balanceado y muchos datos por grupo, la prueba $F$ tolera desviaciones moderadas de ambos supuestos.
+
+\subsection{Pruebas no paramétricas e intervalos bootstrap}
+Las pruebas no paramétricas no suponen normalidad: trabajan con rangos (el orden de los datos) en vez de los valores.
+\begin{itemize}
+  \item \textbf{Prueba de Friedman} \parencite{friedman1937}: es la versión no paramétrica del ANOVA en bloques. En cada instancia ordena los ocho métodos del mejor (rango 1) al peor y contrasta si algún método obtiene sistemáticamente mejores rangos.
+  \item \textbf{Prueba de Wilcoxon de rangos con signo}: compara dos métodos sobre las mismas instancias (datos pareados). Como se hacen varias comparaciones, los valores $p$ se corrigen con el método de Holm \parencite{holm1979} para no inflar la probabilidad de un falso positivo.
+  \item \textbf{Bootstrap} \parencite{efron1993}: para obtener intervalos de confianza sin suponer una distribución, se remuestrean al azar, con reemplazo, las 90 instancias completas miles de veces y se recalcula el promedio cada vez.
+  \item \textbf{Prueba de equivalencia (TOST)}: no rechazar $H_0$ no prueba que dos métodos sean iguales. Para afirmar que son equivalentes se fija una diferencia que se considera despreciable (aquí, $\pm 1$\,\% de la longitud) y se prueba que el intervalo de confianza del 90\,\% de la diferencia cae completo dentro de ese margen.
+\end{itemize}
+
+\paragraph{Unidad de análisis.} Las 90 instancias son las unidades independientes. Los tres bloques de una misma instancia (uno por radio) comparten las mismas localidades, así que no se tratan como 270 datos independientes: las pruebas de Friedman y Wilcoxon y el bootstrap trabajan con las instancias.
+
+% =====================================================================
+\section{Aplicación}\label{sec:aplicacion}
+% =====================================================================
+\subsection{Fuentes y diccionario de variables}
+La \cref{tab:fuentes} resume las fuentes de datos, y la \cref{tab:diccionario} y la \cref{tab:diccionario_exp} son los diccionarios de variables de las bases reales y del experimento computacional.
+
+\begin{table}[htbp]
+\caption{Fuentes de datos}\label{tab:fuentes}
+\small\setstretch{1}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Fuente & Conjunto & Uso \\
+\midrule
+DANE & DIVIPOLA -- Códigos cabeceras -- Centros poblados \parencite{dane_divipola}, \url{https://www.datos.gov.co/d/xaxy-8nri} & 201 centros poblados de Caldas con coordenadas \\
+\addlinespace
+Ministerio de Salud y Protección Social & Registro Especial de Prestadores y Sedes de Servicios de Salud, corte del 12 de marzo de 2026 \parencite{minsalud_reps}, \url{https://www.datos.gov.co/d/c36g-9fc2} & 1\,773 sedes de Caldas agregadas por municipio \\
+\addlinespace
+DANE & Marco Geoestadístico Nacional 2025, capa de municipios \parencite{dane_mgn} & Límites de los 27 municipios (solo para los mapas) \\
+\addlinespace
+Elaboración propia & Experimento computacional sobre las localidades reales & 2\,160 corridas (instancia $\times$ radio $\times$ método) \\
+\bottomrule
+\end{tabularx}
+\nota{Consultas realizadas el 12 de diciembre de 2026 mediante la API de datos.gov.co; los límites municipales del Marco Geoestadístico Nacional \parencite{dane_mgn}, usados solo para dibujar los mapas, se consultaron el 13 de diciembre de 2026. Las consultas exactas están en el guion \texttt{p0\_descarga\_datos.py}. Elaboración propia con base en \textcite{dane_divipola}, \textcite{minsalud_reps} y \textcite{dane_mgn}.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Diccionario de variables de las bases reales}\label{tab:diccionario}
+\small\setstretch{1}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Variable & Tipo & Unidad o categorías & Descripción \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Base 1: centros poblados (DIVIPOLA), 201 registros}}\\
+\texttt{codigo\_municipio} & Categórica & código DANE, 5 dígitos & Municipio (27 en Caldas) \\
+\texttt{nombre\_municipio} & Categórica & texto & Nombre del municipio \\
+\texttt{codigo\_centro\_poblado} & Categórica & código DANE, 8 dígitos & Identificador de la localidad \\
+\texttt{nombre\_centro\_poblado} & Categórica & texto & Nombre de la localidad \\
+\texttt{tipo\_centro\_poblado} & Categórica & CM, CP & CM: cabecera municipal; CP: centro poblado \\
+\texttt{longitud}, \texttt{latitud} & Numérica & grados decimales & Ubicación \\
+\texttt{dist\_manizales\_km} & Numérica (derivada) & km & Distancia geodésica a Manizales \\
+\texttt{dist\_vecino\_km} & Numérica (derivada) & km & Distancia a la localidad más cercana \\
+\texttt{region} & Categórica (derivada) & 1, 2, 3 & Conglomerado de Ward \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Base 2: oferta de salud por municipio (REPS), 27 registros}}\\
+\texttt{sedes\_total} & Conteo & sedes & Sedes habilitadas de cualquier clase \\
+\texttt{sedes\_ips} & Conteo & sedes & Sedes de Instituciones Prestadoras de Servicios de Salud \\
+\texttt{sedes\_ese} & Conteo & sedes & Sedes de Empresas Sociales del Estado (red pública) \\
+\texttt{sedes\_prof\_indep} & Conteo & sedes & Sedes de profesionales independientes \\
+\bottomrule
+\end{tabularx}
+\nota{Elaboración propia con datos de \textcite{dane_divipola} y \textcite{minsalud_reps}.}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Diccionario de variables del experimento computacional (2\,160 registros)}\label{tab:diccionario_exp}
+\small\setstretch{1}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Variable & Tipo & Unidad o niveles & Descripción \\
+\midrule
+\texttt{instancia} & Factor aleatorio & 1 a 90 & Manizales más $n$ centros poblados elegidos al azar \\
+\texttt{n\_localidades} & Factor & 31, 61, 91 & Tamaño de la instancia, incluida la base \\
+\texttt{radio\_km} & Factor & 5, 10, 15 & Radio de cobertura \\
+\texttt{seleccion} & Factor & S1, S2, S3, S4 & Regla de selección de paradas \\
+\texttt{ruteo} & Factor & R1, R2 & Método de ruteo \\
+\texttt{longitud\_km} & Respuesta & km & Longitud del recorrido cerrado \\
+\texttt{brecha\_pct} & Respuesta derivada & \% & Exceso sobre la mejor longitud del bloque \\
+\texttt{n\_paradas} & Conteo & paradas & Paradas del recorrido, incluida la base \\
+\texttt{area\_km2} & Covariable & km$^2$ & Área del polígono convexo que contiene la instancia \\
+\texttt{clark\_evans} & Covariable & adimensional & Índice $R$ de la instancia \\
+\texttt{dist\_media\_deposito\_km} & Covariable & km & Distancia media a la base \\
+\texttt{tiempo\_*\_s} & Numérica & s & Tiempo de cómputo de selección y de ruteo \\
+\bottomrule
+\end{tabularx}
+\nota{Elaboración propia.}
+\end{table}
+
+\subsection{Análisis descriptivo y espacial de la base}\label{sec:base}
+
+\paragraph{Composición.} La base contiene 201 localidades: 27 cabeceras municipales y 174 centros poblados, en los 27 municipios. En promedio hay 7,4 localidades por municipio (DE = 4,7), desde 1 en Viterbo hasta 22 en Manizales (\cref{fig:municipios}a).
+
+\paragraph{Oferta de salud.} El número de localidades de un municipio se correlaciona moderadamente con sus sedes IPS (Spearman $\rho = 0{,}51$; $p = 0{,}006$; $n = 27$) y con sus sedes ESE ($\rho = 0{,}50$; $p = 0{,}008$) \parencite{spearman1904}. Parte de esa asociación refleja el tamaño del municipio, que no se pudo controlar por falta de población por centro poblado. La carga sobre la red pública es desigual: Villamaría tiene 15 localidades por sede ESE, Marmato 12 y Chinchiná 9 (\cref{fig:municipios}b). En esos municipios una estrategia móvil tendría más valor; por eso Villamaría y Marmato se usan como casos reales en la \cref{sec:casos}.
+
+\begin{figure}[htbp]
+\caption{Localidades por municipio y carga sobre la red pública de salud}\label{fig:municipios}
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/localidades_municipio.pdf}
+\nota{(a) Número de centros poblados y cabeceras por municipio. (b) Localidades por cada sede de Empresa Social del Estado; en naranja, los municipios con 8 o más (línea punteada), donde una brigada móvil tendría más valor. Elaboración propia con datos de \textcite{dane_divipola} y \textcite{minsalud_reps}.}
+\end{figure}
+
+\paragraph{Distancias.} Entre los 20\,100 pares de localidades, la distancia media es 50,7~km (DE = 30,7; mediana = 48,0; máximo = 156,9~km). La distancia al vecino más cercano tiene mediana 1,90~km y media 2,67~km, con fuerte asimetría (2,32): el 90\,\% de las localidades tiene un vecino a menos de 5,6~km, pero hay casos aislados de hasta 14,8~km. Su logaritmo es compatible con la normalidad (Shapiro--Wilk $W = 0{,}991$; $p = 0{,}22$), es decir, la distancia al vecino es aproximadamente log-normal (\cref{fig:ripley}b). Las cabeceras tienen su vecino algo más lejos que los centros poblados (medianas de 2,87 y 1,81~km), pero la diferencia no es significativa al 5\,\% (Mann--Whitney $U = 2\,818$; $p = 0{,}096$) \parencite{mannwhitney1947}.
+
+\paragraph{Patrón espacial (P1).} Como región de estudio se usa el menor polígono convexo que contiene todas las localidades ($8\,744$~km$^2$; $\hat\lambda = 0{,}023$ localidades/km$^2$). El índice de Clark--Evans es $R = 0{,}809$ ($z = -5{,}18$): la distancia observada al vecino más cercano es un 19\,\% menor que la esperada bajo aleatoriedad. En la prueba de Monte Carlo, el $R$ promedio de los 999 patrones simulados fue 1,031 y ninguno fue tan bajo como el observado ($p \le 0{,}001$, el mínimo posible con 999 simulaciones). \textbf{Se rechaza $H_0$ de P1}: las localidades están agrupadas. La función $L$ de Ripley, que repite el análisis a distintas escalas de distancia, lleva a la misma conclusión (\cref{fig:ripley}c y \cref{anexo:complementos}). La forma del relieve, los ríos y las vías hacen probable que la agrupación se deba sobre todo a que el territorio no es homogéneo (hay zonas donde no se puede poblar), más que a una atracción entre localidades; estos índices no distinguen entre ambas causas.
+
+\enpalabras{Las localidades de Caldas no están repartidas al azar: se concentran en el occidente y dejan grandes vacíos en el oriente. Por eso cubrir el departamento no es igual de difícil en todas partes.}
+
+\begin{figure}[htbp]
+\caption{Distribución de distancias y función $L$ de Ripley}\label{fig:ripley}
+\centering
+\includegraphics[width=\textwidth]{figuras/distancias_ripley.pdf}
+\nota{(a) Distancias entre los 20\,100 pares. (b) Distancia al vecino más cercano en escala logarítmica, con la densidad normal ajustada al logaritmo. (c) Análisis complementario con la función $L$ de Ripley (\cref{anexo:complementos}): si la curva sale por encima de la banda gris, hay más vecinos de los esperados al azar a esa distancia. Elaboración propia con datos de \textcite{dane_divipola}.}
+\end{figure}
+
+\paragraph{Regiones.} Para describir el territorio, las localidades se agruparon en tres regiones según su cercanía con el método de conglomerados de Ward (detalles en el \cref{anexo:complementos}) (\cref{fig:mapa}): (1) norte y alto occidente, 72 localidades (Aguadas, Riosucio, Supía, Salamina, entre otros); (2) oriente y Magdalena Caldense, 51 localidades (La Dorada, Samaná, Pensilvania, entre otros); y (3) centro-sur, 78 localidades (Manizales, Villamaría, Chinchiná, Anserma, entre otros). La densidad muestra dos núcleos en el occidente y un oriente mucho más disperso.
+
+\begin{figure}[htbp]
+\caption{Centros poblados de Caldas: densidad y regiones de Ward}\label{fig:mapa}
+\centering
+\includegraphics[width=\textwidth]{figuras/mapa_regiones.pdf}
+\nota{El sombreado gris es la densidad de localidades estimada por núcleo gaussiano (más oscuro, más localidades por km$^2$); los colores son las tres regiones y los polígonos, los 27 municipios. La línea discontinua es el polígono convexo usado como región en las pruebas espaciales: abarca zonas despobladas del oriente, por eso el patrón aparece agregado. Elaboración propia con datos de \textcite{dane_divipola} y límites de \textcite{dane_mgn}.}
+\end{figure}
+
+\subsection{Grafo de cobertura y número mínimo de paradas}\label{sec:grafo}
+
+Para cada radio $r$ se construye el \textbf{grafo de cobertura}: una red en la que dos localidades están unidas si están a $r$~km o menos. Una localidad \emph{aislada} no tiene ninguna vecina a esa distancia y por tanto debe ser parada; una \emph{componente} es un grupo de localidades conectadas entre sí. La \cref{tab:grafo} resume este grafo para radios de 2 a 30~km y la \cref{fig:grafomapa} lo dibuja sobre el mapa para 5, 10 y 15~km. Con 5~km todavía hay 24 localidades aisladas; con 15~km el grafo casi está conectado (2 componentes) y bastan 13 paradas para cubrir el departamento. El agrupamiento (proporción de vecinos de una localidad que también son vecinos entre sí) crece con el radio, de 0,12 a 0,82, en línea con la agrupación espacial de la \cref{sec:base}.
+
+\begin{table}[htbp]
+\caption{Estructura del grafo de cobertura y número mínimo de paradas según el radio}\label{tab:grafo}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+$r$ (km) & Grado medio & Aisladas & Componentes & Agrupam. & Mínimo exacto & Voraz S1 & Exceso \\
+\midrule
+2 & 1,0 & 98 & 132 & 0,12 & 138 & 138 & 0,0\,\% \\
+3 & 2,0 & 62 & 97 & 0,27 & 108 & 109 & 0,9\,\% \\
+5 & 4,3 & 24 & 42 & 0,51 & 67 & 72 & 7,5\,\% \\
+8 & 9,5 & 8 & 16 & 0,64 & 35 & 38 & 8,6\,\% \\
+10 & 13,3 & 4 & 9 & 0,67 & 28 & 29 & 3,6\,\% \\
+12 & 18,1 & 3 & 5 & 0,70 & 19 & 22 & 15,8\,\% \\
+15 & 25,2 & 0 & 2 & 0,74 & 13 & 19 & 46,2\,\% \\
+20 & 37,2 & 0 & 1 & 0,77 & 8 & 10 & 25,0\,\% \\
+30 & 61,1 & 0 & 1 & 0,82 & 5 & 7 & 40,0\,\% \\
+\bottomrule
+\end{tabular*}
+\nota{Paradas con Manizales como parada obligatoria; todos los mínimos son óptimos certificados por CP-SAT. Elaboración propia con datos de \textcite{dane_divipola}.}
+\end{table}
+
+\begin{figure}[htbp]
+\caption{Grafo de cobertura y cubrimiento mínimo sobre el mapa de Caldas}\label{fig:grafomapa}
+\centering
+\includegraphics[width=\textwidth]{figuras/grafo_mapa.pdf}
+\nota{Cada arista une dos localidades a menos de $r$~km; aristas y nodos tienen el color de su componente conexa (las cinco mayores; el resto en gris) y el tamaño del nodo es proporcional a su grado. Los rombos negros son las paradas del cubrimiento mínimo exacto y los círculos amarillos, sus zonas de cobertura. Con 5~km el grafo está fragmentado en 42 componentes y el oriente casi no tiene aristas; con 15~km quedan dos componentes, el occidente y el oriente, separados por la cordillera. El recuadro punteado de (a) se amplía en (d). Elaboración propia con datos de \textcite{dane_divipola} y límites de \textcite{dane_mgn}.}
+\end{figure}
+
+Una regresión lineal simple del logaritmo del mínimo de paradas sobre el logaritmo del radio, para $r \ge 3$~km ($n = 11$), da
+\begin{equation}
+\widehat{\log k_{\min}} = 6{,}36 - 1{,}383 \log r, \qquad \text{IC}_{95\,\text{\%}}(b) = [-1{,}485;\ -1{,}281], \qquad R^2 = 0{,}991.
+\end{equation}
+En un plano uniforme sin bordes se esperaría $k \propto r^{-2}$, porque cada parada cubre un área $\pi r^2$; la prueba $t$ de la hipótesis $b = -2$ la rechaza ($t = 13{,}7$; $p < 0{,}001$). Duplicar el radio reduce las paradas a cerca de $2^{-1{,}38} \approx 0{,}38$, es decir, al 38\,\%, y no al 25\,\% (\cref{fig:grafo}a). La heurística voraz se aleja del mínimo sobre todo con radios grandes, hasta 46\,\% más paradas con 15~km (\cref{fig:grafo}c).
+
+\enpalabras{Con 5~km de radio hacen falta 67 paradas para cubrir Caldas y con 15~km bastan 13. Pero ampliar el radio rinde cada vez menos de lo que daría un territorio uniforme, porque las localidades aisladas del oriente siguen exigiendo su propia parada.}
+
+\begin{figure}[htbp]
+\caption{Paradas necesarias, conectividad y exceso de la heurística voraz según el radio}\label{fig:grafo}
+\centering
+\includegraphics[width=\textwidth]{figuras/grafo_cobertura.pdf}
+\nota{(a) Escalas logarítmicas: la línea punteada es el ajuste $k \propto r^{-1{,}38}$ y la de puntos y rayas, la referencia de un plano uniforme $k \propto r^{-2}$; la distancia creciente entre ambas muestra que ampliar el radio rinde cada vez menos. (b) Componentes conexas y localidades aisladas de $G_r$: por encima de 10~km casi no quedan localidades aisladas. (c) Paradas adicionales de la heurística voraz frente al mínimo exacto; en naranja, los radios en que el exceso es de 20\,\% o más. Elaboración propia con datos de \textcite{dane_divipola}.}
+\end{figure}
+
+\subsection{Diseño del experimento}\label{sec:diseno}
+\begin{itemize}
+  \item \textbf{Unidades experimentales:} 90 instancias. Cada una es Manizales (base) más $n$ centros poblados extraídos al azar sin reemplazo de los otros 200, con $n \in \{30, 60, 90\}$ y 30 instancias por tamaño (semilla 2026). Las instancias se traslapan porque provienen del mismo conjunto de localidades; esa dependencia se discute en las limitaciones.
+  \item \textbf{Factores:} selección (4 niveles) $\times$ ruteo (2) $\times$ radio (3: 5, 10 y 15~km), todos aplicados a cada instancia. El tamaño (3 niveles) varía entre instancias.
+  \item \textbf{Bloque:} instancia $\times$ radio, 270 bloques con los 8 métodos cada uno.
+  \item \textbf{Respuesta:} logaritmo de la longitud del recorrido. Como respuestas secundarias se usan la brecha frente al mejor método del bloque, el número de paradas y el tiempo de cómputo.
+  \item \textbf{Total:} $90 \times 3 \times 8 = 2\,160$ corridas. En cada corrida se verificó que la ruta cubre todas las localidades y empieza en la base.
+\end{itemize}
+
+\subsection{Resultados descriptivos del experimento}
+
+\begin{table}[htbp]
+\caption{Longitud del recorrido y número de paradas por tamaño y radio}\label{tab:descriptivo}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Longitud media $\bar\ell$ en km (DE)} & Paradas medias \\
+\cmidrule(lr){2-4}\cmidrule(l){5-5}
+Localidades & $r = 5$~km & $r = 10$~km & $r = 15$~km & $r$ = 5 / 10 / 15~km \\
+\midrule
+31 & 406,2 (30,8) & 363,8 (29,4) & 322,6 (25,8) & 23,7 / 15,8 / 10,8 \\
+61 & 490,6 (29,9) & 407,3 (29,2) & 345,9 (28,2) & 37,2 / 21,4 / 13,7 \\
+91 & 558,7 (32,5) & 440,9 (27,1) & 363,7 (25,7) & 48,1 / 25,3 / 16,1 \\
+\bottomrule
+\end{tabular*}
+\nota{Longitudes en km, promedio sobre los 8 métodos y las 30 instancias de cada tamaño. Elaboración propia.}
+\end{table}
+
+La \cref{fig:metodos}a muestra la brecha media de cada método con su intervalo bootstrap por instancia. Los cuatro métodos con R2 quedan por debajo de 2\,\% y los cuatro con R1 entre 2,9\,\% y 4,1\,\%, sin traslape entre grupos. Dentro de R2, S3, S4 y S1 tienen intervalos traslapados (0,64\,\%, 0,70\,\% y 0,73\,\%), y S2 queda claramente detrás (1,85\,\%).
+
+\begin{figure}[htbp]
+\caption{Brecha por método, ahorro del ruteo y esfuerzo computacional}\label{fig:metodos}
+\centering
+\includegraphics[width=\textwidth]{figuras/resultados_metodos.pdf}
+\nota{(a) Brecha media frente a la mejor longitud del bloque, con IC del 95\,\% por bootstrap de las 90 instancias (5\,000 remuestreos); el color indica la selección, los círculos rellenos R2 y los cuadrados vacíos R1. Los dos grupos de ruteo no se traslapan. (b) Kilómetros ahorrados por R2 frente a R1, promedio sobre las cuatro selecciones, con IC del 95\,\% y el ahorro en porcentaje. (c) Tiempo mediano por corrida en escala logarítmica; R2 tarda unas 150 veces más, pero menos de medio segundo. Elaboración propia.}
+\end{figure}
+
+\subsection{ANOVA factorial en bloques (P2 y P3)}
+
+\begin{table}[htbp]
+\caption{ANOVA factorial en bloques para el logaritmo de la longitud}\label{tab:anova}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Fuente & gl & SC & $F$ & $p$ & $\eta^2_p$ \\
+\midrule
+Bloque (instancia $\times$ radio) & 269 & 70,0417 & 892,21 & $<0{,}001$ & -- \\
+Selección & 3 & 0,0480 & 54,83 & $<0{,}001$ & 0,081 \\
+Ruteo & 1 & 0,2672 & 915,48 & $<0{,}001$ & 0,329 \\
+Selección $\times$ ruteo & 3 & 0,0001 & 0,16 & 0,926 & $<0{,}001$ \\
+Selección $\times$ radio & 6 & 0,0258 & 14,73 & $<0{,}001$ & 0,045 \\
+Ruteo $\times$ radio & 2 & 0,0640 & 109,65 & $<0{,}001$ & 0,105 \\
+Selección $\times$ tamaño & 6 & 0,0210 & 12,00 & $<0{,}001$ & 0,037 \\
+Ruteo $\times$ tamaño & 2 & 0,0113 & 19,37 & $<0{,}001$ & 0,020 \\
+Residual & 1\,867 & 0,5449 & & & \\
+\midrule
+Total & 2\,159 & & & & \\
+\bottomrule
+\end{tabular*}
+\nota{Sumas de cuadrados secuenciales (tipo I) con el bloque primero; los grados de libertad son el aumento del rango de la matriz de diseño, y su suma coincide con $n - 1 = 2\,159$. $\eta^2_p = SC_{\text{efecto}}/(SC_{\text{efecto}} + SC_{\text{residual}})$. Elaboración propia.}
+\end{table}
+
+El bloque concentra casi toda la variación: la longitud depende sobre todo de qué localidades hay que cubrir y con qué radio. \textbf{Se rechazan las hipótesis nulas de P2} para la selección ($F_{3;\,1867} = 54{,}8$) y para el ruteo ($F_{1;\,1867} = 915{,}5$). El ruteo tiene un efecto mucho mayor que la selección ($\eta^2_p$ de 0,33 frente a 0,08). En P3, la interacción selección $\times$ ruteo no es significativa ($p = 0{,}93$): la mejora de R2 es proporcional y no depende de la regla de selección. En cambio, sí hay interacciones con el radio y el tamaño: la ventaja de R2 es mayor con radios pequeños, cuando hay más paradas que ordenar (\cref{fig:metodos}b).
+
+\paragraph{Supuestos.} Los residuos son casi simétricos (asimetría 0,30; curtosis en exceso 1,39), pero con 2\,160 datos Shapiro--Wilk rechaza la normalidad ($W = 0{,}988$; $p < 0{,}001$), y la prueba de Brown--Forsythe detecta varianzas distintas entre métodos (razón entre la mayor y la menor desviación estándar residual de 1,87) y entre tamaños (1,43) (\cref{fig:supuestos}). Con un diseño balanceado y grupos grandes, la prueba $F$ es robusta a desviaciones moderadas de ambos supuestos \parencite{montgomery2017}; aun así, las conclusiones se confirman con pruebas no paramétricas y con bootstrap.
+
+\begin{figure}[htbp]
+\caption{Diagnóstico de supuestos del ANOVA}\label{fig:supuestos}
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/supuestos_anova.pdf}
+\nota{(a) Q-Q normal de los residuos del ANOVA: colas algo más pesadas que la normal. (b) Residuos frente a valores ajustados, sin patrón de curvatura. (c) y (d) corresponden al modelo mixto complementario del \cref{anexo:complementos}: residuos y efectos de las 90 instancias, compatibles con la normal (Shapiro--Wilk $p = 0{,}16$). Elaboración propia.}
+\end{figure}
+
+\paragraph{Relevancia práctica.} Significancia no es lo mismo que importancia. La \cref{fig:metodos}b traduce el efecto del ruteo a kilómetros: R2 ahorra 18,2~km por ruta con $r = 5$~km (IC 95\,\%: 15,7 a 20,7), 8,2~km con 10~km y 3,7~km con 15~km. Ese ahorro cuesta unas 150 veces más tiempo de cómputo (0,26~s frente a 0,002~s por corrida, en mediana), un costo irrelevante para planear una brigada. En cambio, las diferencias entre S1, S3 y S4 con R2 son de fracciones de kilómetro sobre rutas de 300 a 560~km, menores que el error de usar distancias en línea recta.
+
+\enpalabras{Lo que más cambia la longitud es qué localidades hay que cubrir y con qué radio. Entre los métodos, importa más \emph{cómo se ordena} la ruta que \emph{qué paradas} se eligen: el buen ruteo (R2) ahorra unos 18~km por ruta con radio de 5~km, y su efecto es el mismo con cualquier regla de selección.}
+
+\subsection{Pruebas no paramétricas (confirmación de P2)}
+
+La prueba de Friedman, aplicada dentro de cada uno de los 9 escenarios de radio y tamaño (30 instancias distintas en cada uno), rechaza la igualdad de los 8 métodos en todos ellos ($\chi^2_7$ entre 21,3 y 157,4; todos los $p \le 0{,}004$). S3+R2 tiene el mejor rango medio en 6 escenarios, S4+R2 en 2 y S1+R2 en 1 (\cref{tab:friedman}).
+
+\begin{table}[htbp]
+\caption{Prueba de Friedman por escenario}\label{tab:friedman}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrll@{}}
+\toprule
+$r$ (km) & Localidades & $\chi^2_7$ & $p$ & Mejor rango medio & Segundo \\
+\midrule
+5 & 31 & 150,9 & $<0{,}001$ & S3+R2 (2,47) & S1+R2 (2,57) \\
+5 & 61 & 157,4 & $<0{,}001$ & S3+R2 (2,22) & S1+R2 (2,35) \\
+5 & 91 & 122,8 & $<0{,}001$ & S1+R2 (2,48) & S3+R2 (2,52) \\
+10 & 31 & 44,4 & $<0{,}001$ & S3+R2 (3,03) & S1+R2 (3,40) \\
+10 & 61 & 89,0 & $<0{,}001$ & S3+R2 (2,45) & S1+R2 (2,88) \\
+10 & 91 & 84,2 & $<0{,}001$ & S4+R2 (2,37) & S3+R2 (2,80) \\
+15 & 31 & 21,3 & 0,004 & S4+R2 (3,75) & S3+R2 (3,77) \\
+15 & 61 & 57,3 & $<0{,}001$ & S3+R2 (2,93) & S4+R2 (3,17) \\
+15 & 91 & 92,2 & $<0{,}001$ & S3+R2 (2,65) & S4+R2 (3,05) \\
+\bottomrule
+\end{tabular*}
+\nota{$n = 30$ instancias por escenario; rango 1 = ruta más corta. Elaboración propia.}
+\end{table}
+
+Para las comparaciones por pares se promedió la longitud de cada método sobre los tres radios dentro de cada instancia, de modo que las 90 observaciones son independientes (\cref{tab:wilcoxon}).
+
+\begin{table}[htbp]
+\caption{Comparaciones pareadas de Wilcoxon por instancia con corrección de Holm}\label{tab:wilcoxon}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Comparación ($A - B$) & Diferencia media (km) & Mediana (km) & $A$ más corta (\%) & $p$ ajustado \\
+\midrule
+S1+R1 $-$ S1+R2 & 10,22 & 9,47 & 1,1 & $<0{,}001$ \\
+S3+R1 $-$ S3+R2 & 9,95 & 9,47 & 1,1 & $<0{,}001$ \\
+S3+R2 $-$ S2+R2 & $-4{,}56$ & $-3{,}20$ & 81,1 & $<0{,}001$ \\
+S3+R2 $-$ S1+R2 & $-0{,}35$ & 0,00 & 42,2 & $<0{,}001$ \\
+S3+R2 $-$ S4+R2 & $-0{,}28$ & 0,00 & 48,9 & 1,000 \\
+S1+R2 $-$ S4+R2 & 0,07 & 0,15 & 45,6 & 1,000 \\
+\bottomrule
+\end{tabular*}
+\nota{$n = 90$ instancias; longitud promedio sobre los tres radios. Los porcentajes no suman 100 por los empates. Elaboración propia.}
+\end{table}
+
+S3 es sistemáticamente un poco mejor que S1 (0,35~km en promedio; cuando difieren, casi siempre gana S3), lo cual es esperable porque S3 es S1 sin paradas redundantes. S3 y S4 no difieren. Contando bloque por bloque, S3+R2 obtiene la ruta más corta en el 53\,\% de los bloques, S4+R2 en el 49\,\% y S1+R2 en el 42\,\% (hay empates); los perfiles de desempeño del \cref{anexo:complementos} muestran la misma jerarquía.
+
+\subsection{¿Menos paradas implica una ruta más corta? (P4)}\label{sec:h4}
+
+S4 garantiza el mínimo de paradas. Con el ruteo R2, S3 usa en promedio 0,33 paradas más que S4 (más paradas en el 25,6\,\% de los bloques). S3 da una ruta más corta que S4 en el 39,6\,\% de los bloques (IC 95\,\%: 33,7 a 45,6), S4 en el 32,6\,\% (27,8 a 37,8) y empatan en el 27,8\,\%. La diferencia media es de $-0{,}28$~km (IC 95\,\%: $-0{,}89$ a $0{,}29$) y la prueba de Wilcoxon por instancia no la detecta ($p = 1{,}00$). \textbf{No se rechaza $H_0$ de P4.}
+
+No rechazar no demuestra que los métodos sean iguales; para eso se planteó una prueba de equivalencia. Se consideró despreciable una diferencia de $\pm 1$\,\% de la longitud (de 3 a 6~km en rutas de 300 a 560~km). Con las 90 instancias, la prueba TOST da una diferencia media de $-0{,}05$\,\% con IC del 90\,\% de $-0{,}19$\,\% a $0{,}09$\,\%, completamente dentro del margen ($p_{\text{TOST}} < 0{,}001$). \textbf{Con el desempate por cercanía a la base, S4 y S3 son equivalentes en la práctica}: ninguno produce rutas sistemáticamente más cortas que el otro.
+
+Ese resultado depende de \emph{cuál} cubrimiento mínimo se elige, porque suele haber muchos con el mismo número de paradas. Para verlo, en cada bloque se tomaron al azar hasta 30 cubrimientos mínimos y se rutearon con R2. S3 fue más corta que la mediana de esos mínimos en el 80,7\,\% de los bloques (\cref{fig:h4}b). Es decir, un mínimo de paradas elegido sin mirar la ruta suele ser peor que la heurística voraz con eliminación, y el desempate por cercanía a la base recupera casi toda esa diferencia (detalles y salvedades en el \cref{anexo:complementos}).
+
+\enpalabras{Usar el menor número de paradas posible no garantiza la ruta más corta. Una heurística sencilla (S3) es tan buena como el mínimo exacto bien desempatado, y mejor que un mínimo elegido al azar en cuatro de cada cinco casos. Minimizar paradas y minimizar kilómetros son objetivos distintos.}
+
+\begin{figure}[htbp]
+\caption{Número de paradas y longitud del recorrido: S3 frente al mínimo exacto}\label{fig:h4}
+\centering
+\includegraphics[width=\textwidth]{figuras/h4_paradas.pdf}
+\nota{(a) Cada punto es un bloque; el eje horizontal tiene una pequeña perturbación aleatoria para evitar la superposición. Cuando S3 usa el mismo número de paradas que S4, la diferencia se reparte alrededor de cero; con una o más paradas adicionales, S3 tiende a ser algo más larga (Spearman 0,27), pero no siempre. (b) Longitud de S3 + R2 frente a la mediana de hasta 30 cubrimientos mínimos elegidos al azar, todos ruteados con R2; valores negativos indican que S3 es más corta. Elaboración propia.}
+\end{figure}
+
+\subsection{Casos reales: todo el departamento, Villamaría y Marmato}\label{sec:casos}
+
+\paragraph{Todo el departamento.} Con S3 + R2 sobre los 201 centros poblados y salida desde Manizales, la ruta necesita 69 paradas y 652,5~km con $r = 5$~km, 29 paradas y 469,4~km con 10~km, y 14 paradas y 364,0~km con 15~km (\cref{fig:rutas}). Pasar de 5 a 10~km ahorra 183~km; pasar de 10 a 15~km solo 105~km.
+
+\begin{figure}[htbp]
+\caption{Rutas de cobertura sobre los 201 centros poblados para tres radios}\label{fig:rutas}
+\centering
+\includegraphics[width=\textwidth]{figuras/rutas_ejemplo.pdf}
+\nota{Ruta S3 + R2 con el límite ampliado a 2\,000 soluciones de búsqueda local (\cref{sec:teoria}); la estrella es Manizales y los círculos amarillos, las zonas cubiertas. En (c) los números dan el orden de visita. Al pasar de 5 a 15~km las paradas bajan de 69 a 14, pero la ruta solo se acorta 44\,\%, porque hay que llegar igual a los extremos del departamento. Distancias geodésicas en línea recta. Elaboración propia con datos de \textcite{dane_divipola} y límites de \textcite{dane_mgn}.}
+\end{figure}
+
+\paragraph{Casos municipales con óptimo exacto.} Villamaría (15 localidades) y Marmato (12) son los municipios con más localidades por sede de ESE. Saliendo de su cabecera y con radios de caminata de 1, 2 y 3~km, son lo bastante pequeños para calcular el óptimo exacto del CTP: se enumeraron todos los cubrimientos irredundantes que contienen la cabecera (entre 3 y 30 por caso) y cada uno se resolvió con programación dinámica \parencite{heldkarp1962}. La \cref{tab:casos} muestra la brecha de cada método frente a ese óptimo.
+
+\begin{table}[htbp]
+\caption{Brecha de los métodos frente al óptimo exacto del CTP en dos municipios}\label{tab:casos}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Municipio & $r$ (km) & Paradas óptimas & $\ell^*$ (km) & S1+R2 & S2+R2 & S3+R2 & S4+R2 \\
+\midrule
+Villamaría & 1 & 13 & 44,49 & 0,00 & 0,00 & 0,00 & 0,00 \\
+Villamaría & 2 & 8 & 40,45 & 2,66 & 4,88 & 2,66 & 5,11 \\
+Villamaría & 3 & 5 & 34,40 & 0,43 & 0,74 & 0,43 & 0,09 \\
+Marmato & 1 & 7 & 15,71 & 3,04 & 3,04 & 3,04 & 3,04 \\
+Marmato & 2 & 3 & 10,67 & 2,61 & 2,61 & 2,61 & 2,61 \\
+Marmato & 3 & 2 & 10,44 & 0,00 & 7,71 & 0,00 & 0,00 \\
+\bottomrule
+\end{tabular*}
+\nota{Brechas en porcentaje sobre el óptimo exacto $\ell^*$. Con R1 los resultados son iguales o, en Villamaría con 2~km, algo peores (S4+R1: 7,62\,\%). Elaboración propia con datos de \textcite{dane_divipola}.}
+\end{table}
+
+En estos seis casos pequeños las heurísticas S1 y S3 quedan a no más de 3,1\,\% del óptimo, y S4 llega a 5,1\,\% en Villamaría con 2~km: de nuevo, el mínimo de paradas no garantiza la mejor ruta. Dos de los casos son triviales (Villamaría con 1~km y Marmato con 3~km, donde casi todos los métodos dan el óptimo), así que la cifra se apoya en cuatro casos y no se debe extrapolar a instancias grandes. La \cref{fig:villamaria} compara la ruta óptima con la de S3 + R2 en ese caso: ambas usan 8 paradas, pero eligen localidades distintas en el sector de Corozal y Miraflores.
+
+\begin{figure}[htbp]
+\caption{Villamaría con radio de 2~km: óptimo exacto frente a la heurística S3 + R2}\label{fig:villamaria}
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/caso_villamaria.pdf}
+\nota{Los círculos amarillos son las zonas de 2~km alrededor de cada parada; la estrella es la cabecera municipal y los puntos azules, las localidades no visitadas. El borde oscuro es el límite de Villamaría. Las dos rutas tienen 8 paradas; la heurística cambia dos de ellas (Corozal y Rioclaro por Miraflores y Nuevo Río Claro) y recorre 1,1~km más (2,66\,\%). Elaboración propia con datos de \textcite{dane_divipola} y límites de \textcite{dane_mgn}.}
+\end{figure}
+
+% =====================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+% =====================================================================
+\begin{enumerate}
+  \item \textbf{P1.} Los centros poblados de Caldas no se distribuyen al azar: están agrupados (Clark--Evans $R = 0{,}81$; prueba Monte Carlo $p \le 0{,}001$), con dos núcleos en el occidente y un oriente disperso. Esa estructura condiciona todos los resultados de cobertura.
+  \item Para cubrir el departamento se necesitan 67 paradas con un radio de 5~km y 13 con 15~km. Ampliar el radio rinde cada vez menos (el mínimo decrece como $r^{-1{,}38}$ y no como $r^{-2}$): de 5 a 10~km la ruta departamental se acorta 183~km; de 10 a 15~km, solo 105~km.
+  \item \textbf{P2.} La longitud depende ante todo de la instancia y del radio, pero tanto la selección como el ruteo tienen efectos significativos según el ANOVA en bloques, y la prueba de Friedman lo confirma en los nueve escenarios. El ruteo pesa más ($\eta^2_p = 0{,}33$ frente a $0{,}08$): la búsqueda local guiada ahorra 18,2~km por ruta con 5~km de radio.
+  \item \textbf{P3.} Los efectos de selección y ruteo son aditivos en escala logarítmica, pero dependen del radio y del tamaño: la ventaja del buen ruteo baja de 3,7\,\% a 1,1\,\% al pasar de 5 a 15~km.
+  \item \textbf{P4.} Usar el mínimo de paradas no garantiza la ruta más corta. Con un desempate por cercanía a la base, el mínimo exacto y la voraz con eliminación son equivalentes en la práctica (diferencia media $-0{,}05$\,\%, IC 90\,\% dentro de $\pm 1$\,\%); un mínimo elegido al azar, en cambio, es más largo que la voraz con eliminación en cuatro de cada cinco bloques. En seis casos municipales pequeños (12 y 15 localidades), S1 y S3 quedan a menos de 3,1\,\% del óptimo exacto.
+  \item \textbf{Recomendación aplicada.} Para planear brigadas en Caldas basta una heurística sencilla (S3) combinada con un buen ruteo (OR-Tools), y conviene discutir el radio de cobertura con la comunidad antes que buscar el número mínimo de paradas. En municipios con alta carga por sede de ESE, como Villamaría, un radio de 2~km se cubre con 8 paradas y unos 40~km de recorrido en línea recta.
+  \item \textbf{Aporte estadístico.} Tratar la comparación de algoritmos como un experimento en bloques, con la instancia como unidad independiente, separa el efecto del método de la variabilidad entre instancias: el bloque concentra el 98,6\,\% de la suma de cuadrados total del ANOVA, de modo que sin bloques las diferencias entre métodos quedarían ocultas.
+\end{enumerate}
+
+\subsection{Limitaciones}
+\begin{itemize}
+  \item Las distancias son geodésicas en línea recta, no por carretera ni a pie. En una zona montañosa subestiman los recorridos reales; afectan por igual a todos los métodos, pero las cifras absolutas de kilómetros y paradas deben leerse como cotas inferiores.
+  \item No se ponderó por población, porque no se encontró una fuente abierta con población por centro poblado en el formato de la DIVIPOLA. Cubrir una vereda pequeña pesa igual que cubrir una cabecera.
+  \item Las 90 instancias del experimento comparten localidades (dos instancias de 90 localidades comparten en promedio unas 40). El bootstrap y las pruebas por instancia corrigen la dependencia dentro de una instancia, no ese traslape, así que los intervalos pueden ser algo optimistas.
+  \item Fuera de los casos municipales, la brecha se mide frente a la mejor solución encontrada y no frente al óptimo. Los casos con óptimo exacto son seis y pequeños (12 y 15 localidades).
+  \item En el análisis de sensibilidad de P4, los cubrimientos mínimos alternativos se eligieron al azar entre los primeros 1\,000 que enumeró el solucionador; en el 60\,\% de los bloques había más, de modo que la muestra no es aleatoria sobre el conjunto completo de óptimos.
+  \item El criterio de parada de la búsqueda local (200 soluciones) es una elección; con más búsqueda la ventaja de R2 podría crecer.
+  \item Los índices espaciales usan como región el polígono convexo que contiene las localidades, que incluye zonas sin población posible, y no distinguen si la agrupación se debe al relieve o a una atracción entre localidades.
+\end{itemize}
+
+% =====================================================================
+\section{Trabajos futuros}\label{sec:futuros}
+% =====================================================================
+\begin{itemize}
+  \item Usar distancias y tiempos por red vial (por ejemplo, OpenStreetMap) y estimar el factor de rodeo frente a la línea recta.
+  \item Ponderar por población del censo y pasar a modelos de cobertura parcial o máxima, como en \textcite{yucel2020}.
+  \item Extender a varios vehículos y varias bases, usando las sedes ESE del REPS \parencite{hachicha2000}.
+  \item Ajustar un proceso puntual inhomogéneo con covariables de relieve para separar inhomogeneidad de interacción.
+  \item Comparar contra el óptimo exacto del CTP en más instancias pequeñas para estimar la brecha absoluta de cada heurística.
+  \item Estudiar la estacionalidad (temporada de lluvias) modificando la conectividad del grafo, como sugieren \textcite{hodgson1998}.
+\end{itemize}
+
+% =====================================================================
+\clearpage
+\printbibliography[heading=bibintoc,title={Referencias}]
+% =====================================================================
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Análisis complementarios}\label{anexo:complementos}
+
+Este anexo reúne los análisis de apoyo que se hicieron durante el trabajo. Todos confirman los resultados del cuerpo del documento, pero las conclusiones no dependen de ellos.
+
+\subsection{\texorpdfstring{Función $L$ de Ripley y prueba global}{Función L de Ripley y prueba global}}
+El índice de Clark--Evans solo mira al vecino más cercano. La función $K$ de \textcite{ripley1977} mira todas las distancias: $K(t)$ es el número esperado de otras localidades a menos de $t$~km de una localidad típica, dividido por la intensidad $\lambda$. Con la corrección de borde por muestra reducida, que solo usa las localidades a más de $t$ del borde de la región ($b_i \ge t$),
+\begin{equation}
+\hat K(t) = \frac{1}{\hat\lambda}\, \frac{\sum_{i : b_i \ge t} \#\{ j \neq i : d_{ij} \le t \}}{\#\{ i : b_i \ge t \}},
+\qquad
+\hat L(t) = \sqrt{\hat K(t)/\pi}.
+\end{equation}
+Bajo aleatoriedad $L(t) = t$. Como se evalúa en muchas distancias, se usa la prueba global de máxima desviación absoluta (MAD), con estadístico $T = \max_t |\hat L(t) - t|$ y valor $p$ de Monte Carlo \parencite{myllymaki2017}.
+
+\textbf{Resultado.} $\hat L(t) - t$ queda por encima de la banda global del 95\,\% entre 2 y 18~km, con un máximo de 3,1~km en $t = 11$~km; la prueba global rechaza la aleatoriedad ($T = 3{,}11$; $p \le 0{,}005$, el mínimo posible con 199 simulaciones) (\cref{fig:ripley}c). En la figura, la banda clara es la región de aceptación global y la oscura, la envolvente puntual del 95\,\%.
+
+\subsection{Regiones con el método de Ward}
+El método de \textcite{ward1963} une en cada paso los dos grupos que menos aumentan la suma de cuadrados interna, y el número de grupos se elige con el índice de silueta \parencite{rousseeuw1987}. La silueta es máxima con dos grupos (0,59), que solo separan el oriente; con tres es casi igual (0,57) y además divide el occidente en norte y sur, por lo que se usaron tres regiones.
+
+\subsection{Modelo lineal mixto}
+Las instancias son una muestra de todas las instancias posibles, y los tres bloques de una instancia comparten las mismas localidades. Un modelo mixto \parencite{pinheiro2000} representa eso con un efecto aleatorio por instancia $u_i \sim N(0, \sigma^2_u)$ y otro por instancia $\times$ radio $v_{ir} \sim N(0, \sigma^2_v)$:
+\begin{equation}\label{eq:mixto}
+y_{irsq} = \mathbf{x}_{irsq}^\top \bm{\beta} + u_i + v_{ir} + \varepsilon_{irsq},
+\end{equation}
+donde $\bm\beta$ son los efectos fijos de los métodos, el radio y el tamaño.
+
+El modelo de la \cref{eq:mixto}, ajustado por máxima verosimilitud restringida con 90 grupos, incluye como efectos fijos selección $\times$ ruteo, radio, tamaño, selección $\times$ radio y ruteo $\times$ radio. La \cref{tab:mixto} muestra los efectos expresados en porcentaje.
+
+\begin{table}[htbp]
+\caption{Efectos fijos del modelo lineal mixto sobre la longitud}\label{tab:mixto}
+\small\setstretch{1}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Efecto (referencia: S1, R1, $r = 5$~km, 31 localidades) & Efecto (\%) & IC 95\,\% (\%) & $p$ \\
+\midrule
+Ruteo R2 & $-3{,}64$ & $[-3{,}99;\ -3{,}28]$ & $<0{,}001$ \\
+R2 $\times$ ($r = 10$~km) & $+1{,}71$ & $[1{,}34;\ 2{,}08]$ & $<0{,}001$ \\
+R2 $\times$ ($r = 15$~km) & $+2{,}67$ & $[2{,}30;\ 3{,}04]$ & $<0{,}001$ \\
+Selección S3 & $-0{,}05$ & $[-0{,}46;\ 0{,}37]$ & 0,829 \\
+Selección S4 & $+0{,}21$ & $[-0{,}21;\ 0{,}63]$ & 0,329 \\
+S2 $\times$ ($r = 15$~km) & $+1{,}83$ & $[1{,}31;\ 2{,}35]$ & $<0{,}001$ \\
+Radio 10~km & $-16{,}99$ & $[-18{,}32;\ -15{,}65]$ & $<0{,}001$ \\
+Radio 15~km & $-29{,}84$ & $[-30{,}95;\ -28{,}70]$ & $<0{,}001$ \\
+61 localidades & $+13{,}26$ & $[9{,}64;\ 17{,}01]$ & $<0{,}001$ \\
+91 localidades & $+23{,}56$ & $[19{,}60;\ 27{,}66]$ & $<0{,}001$ \\
+\midrule
+\multicolumn{4}{@{}l}{Varianzas: instancia 0,0032 (50,3\,\%); instancia $\times$ radio 0,0028 (44,8\,\%); residual 0,0003 (4,9\,\%)} \\
+\bottomrule
+\end{tabular*}
+\nota{Efecto en porcentaje $= 100(e^{\hat\beta} - 1)$. Se omiten los términos no significativos restantes de selección $\times$ ruteo y selección $\times$ radio; todos están en el archivo \texttt{modelo\_mixto\_efectos.csv}. Elaboración propia.}
+\end{table}
+
+\begin{itemize}
+  \item Pasar de 5 a 15~km de radio acorta la ruta en cerca de 30\,\%, y triplicar las localidades la alarga en cerca de 24\,\%, mucho menos que proporcionalmente porque una parada cubre a varias vecinas.
+  \item Según el modelo, la ventaja de R2 (con S1 como referencia) es de 3,6\,\% con $r = 5$~km y baja a 2,0\,\% y 1,1\,\% con 10 y 15~km, porque hay menos paradas que ordenar. El ahorro observado, promediado sobre las cuatro selecciones, es casi igual: 3,7\,\%, 2,0\,\% y 1,1\,\% (\cref{fig:metodos}b); esas son las cifras que se usan en el resumen y las conclusiones.
+  \item Con S1 como referencia, S3 y S4 no difieren de forma significativa; la única selección claramente peor es S2 con radios grandes.
+  \item El 95\,\% de la varianza aleatoria corresponde a la instancia y a la instancia $\times$ radio: bloquear era indispensable.
+\end{itemize}
+
+\subsection{Perfiles de desempeño}
+Para cada método $m$ y bloque $b$, sea $q_{bm} = \ell_{bm} / \min_{m'} \ell_{bm'}$ la razón entre su longitud y la mejor del bloque. El perfil $\rho_m(\theta) = \Pr(q_{bm} \le \theta)$ es la proporción de bloques en que el método queda dentro de un factor $\theta$ del mejor \parencite{dolan2002}.
+
+Los perfiles de desempeño (\cref{fig:perfiles}) muestran la misma jerarquía: con $\theta = 1$, S3+R2 obtiene la mejor solución en el 53\,\% de los bloques, S4+R2 en el 49\,\% y S1+R2 en el 42\,\%; con $\theta = 1{,}05$ los tres llegan al 99\,\%, frente al 91\,\% de S2+R2 y entre 66\,\% y 81\,\% de los métodos con R1.
+
+\begin{figure}[htbp]
+\caption{Perfiles de desempeño de los ocho métodos}\label{fig:perfiles}
+\centering
+\includegraphics[width=0.82\textwidth]{figuras/perfiles_desempeno.pdf}
+\nota{$\rho_m(\theta)$ es la proporción de los 270 bloques en que el método $m$ queda a un factor $\theta$ o menos de la mejor longitud; una curva más alta y más a la izquierda es mejor. Líneas continuas: R2; discontinuas: R1. Las curvas de S1, S3 y S4 con R2 casi coinciden; las de R1 quedan claramente por debajo. Elaboración propia.}
+\end{figure}
+
+\subsection{Detalles de la sensibilidad de P4}
+Ese resultado depende de \emph{cuál} cubrimiento mínimo se elige. En cada bloque se enumeraron los cubrimientos con el número mínimo de paradas, hasta un tope de 1\,000, y se eligieron al azar hasta 30 de ellos (28 en promedio), que se rutearon con R2, el mismo ruteo de la comparación anterior. En un bloque típico, la ruta más larga y la más corta entre esos cubrimientos mínimos difieren 4,7\,\% (mediana del rango). S3 es más corta que la mediana de esos mínimos en el 80,7\,\% de los bloques y que todos ellos en el 23,3\,\% (\cref{fig:h4}b); S4 con desempate, en el 76,7\,\%. Es decir, un mínimo de paradas elegido sin mirar la ruta suele ser peor que la heurística voraz con eliminación, y el desempate por cercanía a la base recupera casi toda esa diferencia. Minimizar paradas y minimizar kilómetros son objetivos distintos, y la elección entre óptimos alternativos importa. Dos salvedades: la enumeración fue completa solo en el 40\,\% de los bloques (en el resto había más de 1\,000 mínimos y la muestra se tomó de los primeros 1\,000 que entregó el solucionador), y la selección de 30 no pretende estimar una probabilidad exacta, sino mostrar que la elección entre mínimos cambia la longitud en varios puntos porcentuales.
+
+Una regresión logística con errores robustos por instancia muestra que S4 supera estrictamente a las demás selecciones con más frecuencia cuando el radio es mayor (OR = 1,18 por km; $p < 0{,}001$) y la instancia más grande (OR = 1,03 por localidad; $p < 0{,}001$); la dispersión espacial no es significativa ($p = 0{,}61$).
+
+\subsection{Escala de la longitud y número de paradas}
+Para $k$ puntos uniformes en una región de área $A$, la longitud del recorrido óptimo crece como $c\sqrt{kA}$ cuando $k \to \infty$ \parencite{beardwood1959}. Con datos finitos se estima
+\begin{equation}\label{eq:escala}
+\log \ell = \log c + \kappa \log(kA) + \varepsilon,
+\end{equation}
+y se compara $\hat\kappa$ con el valor teórico $0{,}5$. El número de paradas, que es un conteo, se modela con un modelo lineal generalizado de Poisson con enlace logarítmico \parencite{mccullagh1989}.
+
+\paragraph{Escala de la longitud.} Sobre la mejor solución de cada bloque ($n = 270$, errores robustos por instancia), la \cref{eq:escala} da $\hat\kappa = 0{,}311$ (IC 95\,\%: 0,300 a 0,322; $R^2 = 0{,}93$), muy por debajo del 0,5 de la teoría para puntos uniformes ($z = -34{,}6$) (\cref{fig:escala}). En un modelo con covariables separadas, los coeficientes son 0,31 para $\log k$, 0,38 para $\log A$ y 0,16 para el índice de Clark--Evans (todos con $p < 0{,}001$), mientras que la distancia media a la base no es significativa. La diferencia con la teoría tiene tres causas: la ley es asintótica y para el recorrido óptimo, las instancias tienen entre 10 y 50 paradas y la base es fija, y el número de paradas $k$ lo elige el propio método. A igual número de paradas y área, las instancias más dispersas producen rutas más largas.
+
+\begin{figure}[htbp]
+\caption{Escala de la longitud del recorrido}\label{fig:escala}
+\centering
+\includegraphics[width=0.7\textwidth]{figuras/ley_escala.pdf}
+\nota{Mejor longitud de cada bloque frente al producto entre el número de paradas $k$ y el área $A$ de la instancia, en escalas logarítmicas. La pendiente estimada (0,31) es menor que la teórica (0,5): con pocas paradas y una base fija, la ruta crece más despacio que la ley asintótica. Elaboración propia.}
+\end{figure}
+
+\paragraph{Número mínimo de paradas.} Un modelo de Poisson con enlace logarítmico y errores robustos por instancia para el mínimo exacto da coeficientes de $-0{,}958$ para $\log r$ (IC 95\,\%: $-0{,}995$ a $-0{,}921$), $0{,}562$ para $\log n$, $0{,}177$ para $\log A$ y $0{,}675$ para el índice de Clark--Evans, todos significativos. Duplicar el radio multiplica las paradas por $2^{-0{,}96} \approx 0{,}51$, y duplicar las localidades, por $2^{0{,}56} \approx 1{,}48$. La razón desvianza/gl es 0,25 (subdispersión), lo que hace conservadores los errores de Poisson, y los factores de inflación de varianza son menores que 3,5.
+
+\clearpage
+\section{Código fuente}\label{anexo:codigo}
+
+Todo el código, los datos y los resultados de este trabajo están publicados en el repositorio de GitHub:
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\small\textbf{Repositorio del trabajo en GitHub}\\[2pt] \repo}}
+\end{center}
+
+\noindent El análisis del cuerpo del documento está reunido además en un cuaderno de Google Colab, que se abre directamente desde el repositorio. Trae los datos y las corridas del experimento ya calculadas, reproduce en unos cinco minutos las cifras, tablas y figuras de las secciones 5 y 6, y cada paso va precedido de una celda de texto que explica qué se calcula y por qué. Los análisis complementarios del \cref{anexo:complementos} se reproducen con los guiones del repositorio:
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering\small\textbf{Cuaderno en Google Colab}\\[2pt] \colab}}
+\end{center}
+
+\Cref{tab:repo} describe la organización del repositorio. Los guiones se ejecutan en orden, de \texttt{p0} a \texttt{p5}, desde la carpeta \texttt{codigo/}, después de instalar las versiones de \texttt{requirements.txt}. A continuación se incluyen las versiones de los paquetes y los dos archivos centrales del experimento: las heurísticas (\texttt{comun.py}) y el experimento factorial (\texttt{p3\_experimento.py}); los demás guiones están en el repositorio.
+
+\begin{table}[htbp]
+\caption{Organización del repositorio}\label{tab:repo}
+\small\setstretch{1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6cm}X@{}}
+\toprule
+Archivo o carpeta & Contenido \\
+\midrule
+\texttt{datos/} & Bases descargadas de datos.gov.co (DIVIPOLA y REPS) y límites municipales del DANE \\
+\texttt{codigo/comun.py} & Lectura de datos, distancias, heurísticas S1--S4 y R1--R2, óptimo exacto \\
+\texttt{codigo/estilo.py} & Estilo común de las figuras \\
+\texttt{codigo/p0\_descarga\_datos.py} & Descarga de los datos desde la API de datos.gov.co \\
+\texttt{codigo/p1\_analisis\_base.py} & Descriptivo, Clark--Evans, Ripley, regiones y Spearman (\cref{sec:base}) \\
+\texttt{codigo/p2\_grafo\_cobertura.py} & Grafo de cobertura y número mínimo de paradas (\cref{sec:grafo}) \\
+\texttt{codigo/p3\_experimento.py} & Experimento de 2\,160 corridas (\cref{sec:diseno}) \\
+\texttt{codigo/p3b\_desempate.py} & Sensibilidad de P4 a la elección del mínimo (\cref{sec:h4}) \\
+\texttt{codigo/p4\_modelos.py} & ANOVA, pruebas no paramétricas, bootstrap, TOST y análisis complementarios \\
+\texttt{codigo/p5\_casos\_reales.py} & Rutas departamentales y óptimo exacto en Villamaría y Marmato (\cref{sec:casos}) \\
+\texttt{cuaderno/} & Cuaderno de Jupyter equivalente al de Google Colab \\
+\texttt{resultados/} & Tablas (CSV), salidas de texto y figuras que produce el código \\
+\texttt{documento/} & Este documento en PDF y sus fuentes en \LaTeX \\
+\bottomrule
+\end{tabularx}
+\nota{Elaboración propia.}
+\end{table}
+
+\subsection{Versiones de los paquetes (\texttt{requirements.txt})}
+\lstinputlisting[language={},numbers=none]{codigo/requirements.txt}
+\subsection{Funciones comunes y heurísticas (\texttt{comun.py})}
+\lstinputlisting{codigo/comun.py}
+\subsection{Experimento factorial (\texttt{p3\_experimento.py})}
+\lstinputlisting{codigo/p3_experimento.py}
+
+\end{document}
